@@ -300,7 +300,8 @@ details.ev.now time { color: var(--accent); font-weight: 700; }
 details.ev.past > summary { opacity: .6; }
 .k-sleep { background: var(--muted); } .k-wake, .k-med { background: var(--good); } .k-wind { background: var(--muted); opacity: .6; }
 .k-work { background: var(--line); } .k-break { background: var(--R); } .k-meal { background: var(--S); } .k-prep { background: color-mix(in srgb, var(--S) 45%, transparent); }
-.k-train { background: var(--E); }
+.k-train { background: var(--E); } .k-fam { background: var(--P); } .k-chore { background: color-mix(in srgb, var(--P) 45%, transparent); } .k-skill { background: var(--accent); } .k-active { background: var(--good); }
+.k-block { background: repeating-linear-gradient(135deg, var(--muted) 0 3px, transparent 3px 6px); }
 .legend { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 4px 0; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .legend i.ln { height: 2px; border-radius: 1px; vertical-align: 3px; width: 14px; }
@@ -332,6 +333,57 @@ details.ev.past > summary { opacity: .6; }
 
 dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); max-width: min(560px, calc(100vw - 32px)); padding: 18px; }
 dialog::backdrop { background: rgba(0,0,0,.45); }
+
+/* Interval clock */
+dialog.clock { max-width: none; width: min(1000px, 100vw); height: min(720px, 100dvh); max-height: 100dvh; padding: 0; }
+dialog.clock[open] { display: flex; flex-direction: column; }
+#clkBody { display: flex; flex-direction: column; min-height: 0; flex: 1; padding: 12px 14px; gap: 10px; }
+.clk-head { display: flex; align-items: center; gap: 10px; flex: none; }
+.clk-head h2 { flex: 1; margin: 0; font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clk-main { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 16px; align-items: center; flex: none; }
+.clk-face { position: relative; }
+.clk-ring { width: 100%; height: auto; display: block; }
+.clk-ring .trk { fill: none; stroke: var(--panel-2); stroke-width: 14; }
+.clk-ring .fill { fill: none; stroke: var(--accent); stroke-width: 14; stroke-linecap: butt; transition: stroke-dashoffset .25s linear; }
+.clk-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.clk-mid b { font-size: clamp(30px, 7vw, 48px); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.clk-now h3 { margin: 2px 0 6px; font-size: 22px; }
+.clk-text { margin: 4px 0 8px; max-height: 22vh; overflow-y: auto; font-size: 14px; }
+.clk-ctl { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.clk-ctl .btn { padding: 10px 16px; font-size: 16px; } .clk-ctl .btn.big { min-width: 140px; }
+.clk-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 80px; border-top: 1px solid var(--line); }
+.clk-list li { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); }
+.clk-list li.on { background: var(--accent-soft); }
+.clk-list label { flex: 1; display: flex; align-items: center; gap: 8px; padding: 6px 4px; font-size: 14px; min-width: 0; cursor: pointer; }
+.clk-list label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clk-list time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.clk-list small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.clk-list .kb { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+input[type=checkbox] { accent-color: var(--accent); }
+.clk-list input, .donebox input { width: 18px; height: 18px; }
+.donebox { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+.kidn { border-left: 3px solid var(--P); background: color-mix(in srgb, var(--P) 12%, transparent); border-radius: 6px; padding: 6px 8px; margin: 4px 0; font-size: 13px; }
+.missed { border-left: 3px solid var(--warn); }
+.missed .mrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.missed .mrow:first-of-type { border-top: 0; }
+.missed .mrow span { flex: 1; min-width: 160px; }
+.kitbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.kitbar .pills { margin: 0; }
+.daybar button .ok { color: var(--good); font-weight: 700; }
+.famopt { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.famopt small { display: block; color: var(--muted); font-size: 12px; }
+.famopt .seg button { padding: 3px 9px; font-size: 12px; }
+.famopt .adj { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.famopt .adj input { width: 72px; padding: 2px 6px; }
+.famopt.off > span { opacity: .55; }
+.blockrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.blockrow .days { margin: 0; }
+@media (max-width: 700px) {
+  .clk-main { grid-template-columns: 116px 1fr; gap: 10px; align-items: start; }
+  .clk-mid b { font-size: 24px; } .clk-mid span { font-size: 10px; max-width: 80px; line-height: 1.2; }
+  .clk-now h3 { font-size: 18px; } .clk-text { max-height: 14vh; font-size: 13px; }
+  .clk-ctl { flex-wrap: nowrap; gap: 6px; } .clk-ctl .btn { padding: 8px 10px; font-size: 15px; } .clk-ctl .btn.big { min-width: 0; flex: 1; }
+}
 .about-log { list-style: none; padding: 0; margin: 0; font-size: 13px; max-height: 34vh; overflow-y: auto; }
 .about-log li { margin: 0 0 5px; }
 .about-log time { color: var(--muted); margin-right: 8px; font-variant-numeric: tabular-nums; }
@@ -389,10 +441,11 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   <div class="dlg-row"><button class="btn" data-act="ciClose">Cancel</button><button class="btn pri" data-act="checkin">Check in</button></div></dialog>
  <dialog id="tpDlg" aria-labelledby="tpTitle"><h2 id="tpTitle">Pick a time</h2><div id="tpBody"></div>
   <div class="dlg-row"><button class="btn" data-act="tpCancel">Cancel</button><button class="btn pri" data-act="tpDone">Set time</button></div></dialog>
+<dialog id="clockDlg" class="clock" aria-labelledby="clkTitle"><div id="clkBody"></div></dialog>
 <input type="file" id="filePick" accept="application/json,.json" hidden>
 <script>
 'use strict';
-const APP_BUILD = '2.5 (2026.11.15)';
+const APP_BUILD = '3.0 (2026.12.14)';
 const REPO = 'sonusario/physical_fitness_progression_paths';
 
 // =============================================================================
@@ -1395,12 +1448,34 @@ const PREP = {
 // Informational only. Each note has a place: caffeine (the caffeine suggestion),
 // supp (other supplements), fuel (the day's eating), food (named foods in meals),
 // hr (heart-rate zones), impact (jumps, sprints, heavy tendon loading), long (long
-// or hot sessions), train (any training day), wake (a reminder on waking).
+// or hot sessions), train (any training day), wake (a reminder on waking), eve (a
+// reminder before bed). grp groups them in Setup.
+const MED_GROUPS = [['adhd', 'ADHD'], ['other', 'Other regular medicines']];
 const MEDS = [
-  { id: 'stim', name: 'Stimulant ADHD medicine', ex: 'Amphetamine salts, lisdexamfetamine, methylphenidate',
+  { id: 'stim', grp: 'adhd', name: 'Stimulant ADHD medicine', ex: 'Amphetamine salts, lisdexamfetamine, methylphenidate',
     caffeine: 'Caffeine adds to a stimulant’s effect on heart rate, blood pressure, jitters and sleep. Consider skipping the pre-session caffeine, or ask your prescriber what is sensible for you.',
     fuel: 'Stimulants blunt appetite, so the fuel targets are easy to miss. Eat by the clock rather than by hunger, and keep easy foods (milk, yogurt, bananas) on hand for when the dose wears off.',
     long: 'Stimulants raise heat strain. Drink regularly and ease off long or hard sessions in hot weather.' },
+  // Non-stimulants. Sources: US prescribing information for Strattera, Qelbree, Intuniv
+  // and Kapvay; Wellbutrin for bupropion (used off-label for ADHD).
+  { id: 'atomox', grp: 'adhd', name: 'Atomoxetine (non-stimulant)', ex: 'Strattera',
+    hr: 'Atomoxetine raises resting and exercise heart rate a few beats and blood pressure a little, so heart-rate zones can read high. Cross-check with effort (RPE, talk test).',
+    fuel: 'It can blunt appetite and upset the stomach. Taking it with food helps; eat by the clock on training days.',
+    wake: 'Atomoxetine: same time each day, with breakfast if it upsets your stomach.' },
+  { id: 'vilox', grp: 'adhd', name: 'Viloxazine (non-stimulant)', ex: 'Qelbree',
+    caffeine: 'Viloxazine strongly slows how fast your body clears caffeine (it blocks the CYP1A2 enzyme), so a normal coffee lasts much longer and hits harder, and can disturb sleep. Keep caffeine small and early, or skip the pre-session caffeine; ask your prescriber.',
+    hr: 'Viloxazine can raise heart rate and blood pressure, so heart-rate zones can read high. Train by effort too.',
+    fuel: 'Decreased appetite is common. Eat by the clock rather than by hunger.' },
+  { id: 'alpha2', grp: 'adhd', name: 'Guanfacine or clonidine (non-stimulant)', ex: 'Intuniv, Kapvay (extended release)',
+    hr: 'These lower heart rate and blood pressure, so heart-rate zones read low. Train by effort (RPE, talk test).',
+    long: 'Avoid getting dehydrated or overheated: these raise the risk of dizziness and fainting. Drink steadily, and take long or hot sessions easier.',
+    train: 'Stand up slowly after floor work and lie down if you feel light-headed. Never stop or skip doses suddenly: blood pressure can rebound sharply.',
+    fuel: 'Guanfacine ER: don’t take it with a high-fat meal, which raises how much is absorbed. Alcohol adds to the drowsiness.',
+    eve: 'Guanfacine or clonidine: often taken in the evening because it makes you drowsy. Same time each night.' },
+  { id: 'bupro', grp: 'adhd', name: 'Bupropion', ex: 'Wellbutrin (sometimes used for ADHD)',
+    caffeine: 'Caffeine adds to bupropion’s jitteriness and sleep trouble. Keep it small and early.',
+    fuel: 'Bupropion can reduce appetite. Don’t skip meals around training; it also lowers the seizure threshold, so avoid very low-calorie days and heavy drinking.',
+    wake: 'Bupropion: take it in the morning, not late in the day, to protect your sleep.' },
   { id: 'beta', name: 'Beta-blocker', ex: 'Metoprolol, propranolol, atenolol, bisoprolol',
     hr: 'Beta-blockers hold your heart rate down, so the heart-rate zones here will read low. Train by effort (RPE, talk test) instead.' },
   { id: 'warfarin', name: 'Warfarin', ex: 'Vitamin K antagonists',
@@ -1432,6 +1507,81 @@ const MEDS = [
 const MED = Object.fromEntries(MEDS.map(x => [x.id, x]));
 
 // =============================================================================
+// Family: what a household adds to a day
+// =============================================================================
+// Night sleep by age, from the American Academy of Sleep Medicine's consensus
+// ranges (Paruthi 2016): 1–2 y 11–14 h, 3–5 y 10–13 h, 6–12 y 9–12 h, 13–18 y 8–10 h.
+// These are the middle of each range, less naps for the youngest.
+const kidSleep = a => a <= 2 ? 12 : a <= 5 ? 11 : a <= 12 ? 10 : 9;
+// Age-appropriate chores (AAP HealthyChildren, AACAP), the one to teach next by age.
+const CHORES_BY_AGE = [
+  [2, ['Put toys in a bin', 'Put clothes in the hamper', 'Wipe up a spill', 'Feed a pet with help']],
+  [4, ['Set the table', 'Match socks', 'Water plants', 'Make the bed (roughly)', 'Sort recycling']],
+  [6, ['Empty the dishwasher (unbreakables)', 'Fold towels', 'Pack their own snack', 'Sweep a small floor', 'Make their bed']],
+  [8, ['Load the dishwasher', 'Vacuum a room', 'Put away their laundry', 'Take out recycling', 'Make a simple sandwich']],
+  [10, ['Run a laundry load', 'Clean a bathroom sink', 'Pack their own lunch', 'Mow with supervision', 'Cook a simple breakfast']],
+  [13, ['Cook a family dinner with help', 'Clean the bathroom', 'Do their own laundry', 'Plan and shop a meal', 'Change their sheets']],
+];
+const LIFE_SKILLS = [
+  [3, ['Dress themselves', 'Wash hands well', 'Pour a drink', 'Tidy one area']],
+  [6, ['Tie shoes', 'Ride a bike', 'Use a phone in an emergency', 'Swim a width']],
+  [9, ['Read a recipe', 'Use a timer and plan time', 'Basic first aid', 'Count change']],
+  [12, ['Budget pocket money', 'Plan a route on a map', 'Sew a button', 'Use a washing machine']],
+  [14, ['Cook three dinners', 'Write an email to a teacher', 'Compare prices', 'Basic bike repair']],
+];
+// Monthly home-maintenance jobs, one per week in turn.
+const HOME_JOBS = ['Change the HVAC or furnace filter', 'Test smoke and CO alarms', 'Clean the range hood and fridge coils', 'Flush and clear drains', 'Check and clean gutters', 'Check caulk and grout in wet rooms', 'Clean the dryer vent', 'Check the first-aid kit and fire extinguisher', 'Deep-clean the oven or microwave', 'Wash windows and screens', 'Check tyres, wipers and car fluids', 'Declutter one cupboard or closet'];
+const CLEAN_ZONES = ['kitchen', 'bathrooms', 'floors and rugs', 'bedrooms and sheets'];
+// Cooking jobs children can do, by age (common guidance from children's cooking programs).
+const COOK_JOBS = [[3, 'wash vegetables, tear lettuce, stir'], [6, 'measure, crack eggs, mash, set the table'], [9, 'peel, grate, use a knife with supervision, read the recipe'], [12, 'use the stove with supervision, plan the plate'], [14, 'cook the meal while you help']];
+const byAge = (list, a) => { let out = list[0][1]; for (const [age, v] of list) if (a >= age) out = v; return out; };
+
+// The family options. when: 'school' (school days), 'eve' (evening before a school day),
+// 'daily', or n times a week ('w1', 'w2'). at: fixed start (from ctx) or a window [a, b]
+// for flexible jobs. ages: [youngest it needs, oldest]. def: on by default.
+// cat: am, pm, eve, chore, skill, active.
+const FAM_CATS = [['am', 'School mornings'], ['pm', 'After school'], ['eve', 'Evenings'], ['chore', 'Chores and the house'], ['skill', 'Teaching and skills'], ['active', 'Active together']];
+const FAM = [
+  { id: 'am_wake', cat: 'am', kind: 'fam', name: 'Wake the kids and get them dressed', mins: 15, when: 'school', ages: [0, 12], def: 1, at: c => c.kidWake },
+  { id: 'am_bfast', cat: 'am', kind: 'fam', name: "Kids' breakfast", mins: 20, when: 'school', ages: [0, 17], def: 1, at: c => c.kidWake + 15, kid: 'b' },
+  { id: 'am_lunch', cat: 'am', kind: 'fam', name: 'Pack lunches', mins: 10, when: 'school', ages: [3, 12], def: 0, at: c => c.kidWake + 35, kid: 'l', note: 'Or pack them the night before (Evenings).' },
+  { id: 'am_out', cat: 'am', kind: 'fam', name: 'Teeth, shoes, bags, out the door', mins: 10, when: 'school', ages: [0, 12], def: 1, at: c => c.depart - 10 },
+  { id: 'am_drop', cat: 'am', kind: 'fam', name: 'School drop-off', mins: 0, when: 'school', ages: [0, 13], def: 1, at: c => c.depart, run: true },
+  { id: 'pm_pick', cat: 'pm', kind: 'fam', name: 'School pick-up', mins: 0, when: 'school', ages: [0, 13], def: 1, at: c => c.pick, run: true },
+  { id: 'pm_snack', cat: 'pm', kind: 'fam', name: 'Snack and unpack bags', mins: 15, when: 'school', ages: [0, 13], def: 1, at: c => c.home, kid: 's' },
+  { id: 'pm_home', cat: 'pm', kind: 'fam', name: 'Homework help', mins: 0, when: 'school', ages: [6, 14], def: 1, at: c => [c.home + 15, c.dinner - 15], note: 'About 10 minutes a night per grade (the NEA and PTA "10-minute rule").' },
+  { id: 'pm_read', cat: 'pm', kind: 'fam', name: 'Read together', mins: 20, when: 'daily', ages: [0, 10], def: 0, at: c => [c.home, c.kidBed - 30], note: 'Extra shared reading; the bedtime routine already has a book.' },
+  { id: 'pm_play', cat: 'pm', kind: 'active', name: 'Outdoor play', mins: 45, when: 'daily', ages: [2, 12], def: 1, at: c => c.school ? [c.home + 15, c.dinner - 15] : [c.wake + 120, c.dinner - 30], note: 'Children 6–17 need 60 minutes of activity a day (CDC); under 6, active play through the day.' },
+  { id: 'pm_act', cat: 'pm', kind: 'fam', name: 'Drive to activities (sport, music)', mins: 60, when: 'w2', ages: [5, 17], def: 0, at: c => [c.home, c.dinner] },
+  { id: 'ev_dinner', cat: 'eve', kind: 'fam', name: 'Family dinner', mins: 30, when: 'daily', ages: [0, 17], def: 1, merge: 'meal', note: 'Your dinner moves to the family dinner time, and the kids get their plate from it. Shared family meals go with better eating and wellbeing in children (Harrison 2015).' },
+  { id: 'ev_clean', cat: 'eve', kind: 'chore', name: 'Clean up after dinner together', mins: 15, when: 'daily', ages: [3, 17], def: 1, at: c => c.dinner + 30 },
+  { id: 'ev_bath', cat: 'eve', kind: 'fam', name: 'Bath time', mins: 15, when: 'daily', ages: [0, 7], def: 1, at: c => c.kidBed - 50 },
+  { id: 'ev_stretch', cat: 'eve', kind: 'active', name: 'Stretch together', mins: 10, when: 'daily', ages: [3, 12], def: 0, at: c => c.kidBed - 40, note: 'Your mobility work done with them: cat-cow, child’s pose, butterfly, frog jumps.' },
+  { id: 'ev_bed', cat: 'eve', kind: 'fam', name: 'Bedtime: brush, book, bed', mins: 30, when: 'daily', ages: [0, 10], def: 1, at: c => c.kidBed - 30, note: 'A steady routine helps children fall asleep faster and sleep longer (AAP).' },
+  { id: 'ev_prep', cat: 'eve', kind: 'fam', name: 'Lunches, clothes and bags for tomorrow', mins: 15, when: 'eve', ages: [3, 13], def: 1, at: c => [c.kidBed, c.bed - 45], kid: 'l' },
+  { id: 'ev_reset', cat: 'eve', kind: 'chore', name: '10-minute house reset', mins: 10, when: 'daily', ages: [0, 17], def: 1, at: c => [c.kidBed, c.bed - 40], adult: true },
+  { id: 'ch_laundry', cat: 'chore', kind: 'chore', name: 'Laundry: wash, dry, fold', mins: 45, when: 'w2', ages: [0, 17], def: 1, at: c => [c.wake + 60, c.bed - 60], adult: true, note: 'Start the machine first; it runs while you do something else.' },
+  { id: 'ch_mealplan', cat: 'chore', kind: 'chore', name: 'Plan meals and the shopping list', mins: 20, when: 'w1', ages: [0, 17], def: 1, at: c => [c.wake + 60, c.bed - 45], adult: true },
+  { id: 'ch_grocery', cat: 'chore', kind: 'chore', name: 'Grocery shop', mins: 60, when: 'w1', ages: [0, 17], def: 1, at: c => [Math.max(c.wake + 90, 9 * 60), Math.min(c.bed - 90, 19 * 60)], adult: true },
+  { id: 'ch_batch', cat: 'chore', kind: 'chore', name: 'Batch cook for the week', mins: 90, when: 'w1', ages: [0, 17], def: 0, at: c => [c.wake + 120, c.dinner - 30], adult: true, note: 'Cooks the rice, grains and proteins the meal plan reheats.' },
+  { id: 'ch_clean', cat: 'chore', kind: 'chore', name: 'Deep-clean one zone', mins: 45, when: 'w1', ages: [0, 17], def: 1, at: c => [c.wake + 90, c.bed - 60], adult: true },
+  { id: 'ch_trash', cat: 'chore', kind: 'chore', name: 'Trash and recycling out', mins: 10, when: 'w1', ages: [0, 17], def: 1, at: c => [c.dinner + 30, c.bed - 30], adult: true },
+  { id: 'ch_admin', cat: 'chore', kind: 'chore', name: 'Bills, school forms and emails', mins: 30, when: 'w1', ages: [0, 17], def: 1, at: c => [c.kidBed, c.bed - 45], adult: true },
+  { id: 'ch_yard', cat: 'chore', kind: 'chore', name: 'Yard and outdoor care', mins: 60, when: 'w1', ages: [0, 17], def: 0, at: c => [c.wake + 120, c.dinner - 60], adult: true },
+  { id: 'ch_maint', cat: 'chore', kind: 'chore', name: 'Home maintenance job', mins: 30, when: 'w1', ages: [0, 17], def: 1, at: c => [c.wake + 90, c.bed - 60], adult: true },
+  { id: 'sk_cook', cat: 'skill', kind: 'skill', name: 'Cook dinner together', mins: 10, when: 'w2', ages: [3, 17], def: 1, merge: 'prep', note: 'Adds 10 minutes to dinner prep and gives them jobs for their age.' },
+  { id: 'sk_chore', cat: 'skill', kind: 'skill', name: 'Teach a chore', mins: 15, when: 'w2', ages: [2, 15], def: 1, at: c => [c.home, c.kidBed - 15] },
+  { id: 'sk_life', cat: 'skill', kind: 'skill', name: 'Life skill practice', mins: 30, when: 'w1', ages: [3, 17], def: 1, at: c => [c.wake + 120, c.dinner - 30] },
+  { id: 'sk_money', cat: 'skill', kind: 'skill', name: 'Money talk: saving, spending, giving', mins: 15, when: 'w1', ages: [6, 17], def: 0, at: c => [c.home, c.kidBed - 15] },
+  { id: 'ex_walk', cat: 'active', kind: 'active', name: 'Family walk or bike ride', mins: 30, when: 'daily', ages: [0, 17], def: 1, at: c => [c.dinner + 30, c.kidBed - 45], rest: true, note: 'On days without training. Counts as easy movement for you.' },
+  { id: 'ex_join', cat: 'active', kind: 'active', name: 'Kids join your warm-up and easy sessions', mins: 0, when: 'daily', ages: [3, 17], def: 1, merge: 'session', note: 'Adds a family version to easy sessions: they bike or scoot while you run, or do the warm-up with you.' },
+  { id: 'ex_park', cat: 'active', kind: 'active', name: 'Playground training', mins: 0, when: 'daily', ages: [2, 12], def: 0, merge: 'session', note: 'Resilience and mobility sessions can be done at a playground while they play: bars for hangs and rows, benches for step-ups.' },
+  { id: 'ex_stroller', cat: 'active', kind: 'active', name: 'Stroller or bike-trailer sessions', mins: 0, when: 'daily', ages: [0, 3], def: 0, merge: 'session', note: 'Easy runs, walks and rides with a jogging stroller or trailer.' },
+];
+const FAM_BY = Object.fromEntries(FAM.map(x => [x.id, x]));
+const FAM_STATE = { me: 'Me', share: 'Shared', off: 'Off' };
+
+// =============================================================================
 // Profile: everything the person enters. Stored in this browser only.
 // =============================================================================
 const STORE_KEY = 'fpp:profile';
@@ -1443,10 +1593,13 @@ const DEFAULTS = () => ({
   sex: 'm', age: 30, height: 178, weight: 72, bf: null, rhr: null, hrmax: null, units: 'metric',
   trainAge: 2, tests: {}, testLog: [], override: { E: 0, S: 0, P: 0, R: 0 }, inj: {},
   days: [0, 1, 3, 5], minutes: 60, doubles: false, sessionTime: '17:30', wake: '06:30', sleep: 8.5, meals: 4, life: 1,
-  equip: 2, bar: true, diet: 'omni', mealSeed: 0, planStart: isoDate(mondayOf(new Date())), swaps: {}, checkin: null,
+  equip: 2, bar: true, diet: 'omni', mealSeed: 0, planStart: isoDate(new Date()), swaps: {}, checkin: null,
   desk: true, workDays: [0, 1, 2, 3, 4], workStart: '09:00', workEnd: '17:00', rhythm: '50/10', standDesk: false,
   avoidFoods: [], avoidCats: [], meds: [], ciLog: [], bodyLog: [], stageLog: [],
+  blocks: [], kits: [], kitDays: {}, kitDates: {}, done: {}, doneOn: {}, moves: [], trackFrom: null, reentry: null, ticks: {}, clock: null,
+  fam: FAM_DEFAULTS(),
 });
+const FAM_DEFAULTS = () => ({ on: false, kids: [{ age: 7 }], partner: true, school: [0, 1, 2, 3, 4], schoolStart: '08:15', schoolEnd: '15:15', travel: 15, kidWake: '', dinner: '18:00', opts: {}, edits: {}, kidMeals: 'steal', kidAvoid: [] });
 let P = load();
 function load() {
   const d = DEFAULTS();
@@ -1498,6 +1651,33 @@ function sanitize(p) {
   // Older saves kept only today's check-in: carry it into the log.
   if (p.checkin && parseDate(p.checkin.date) && !p.ciLog.some(r => r.date === p.checkin.date)) p.ciLog.push(ciRecord(p.checkin, p));
   if (!p.bodyLog.length) p.bodyLog.push({ date: isoDate(new Date()), w: p.weight });
+  const hhmm = v => /^\d\d:\d\d$/.test(v || '');
+  const wds = a => Array.isArray(a) ? [...new Set(a.filter(x => Number.isInteger(x) && x >= 0 && x < 7))].sort((x, y) => x - y) : [];
+  p.blocks = (Array.isArray(p.blocks) ? p.blocks : []).filter(b => b && hhmm(b.s) && hhmm(b.e)).map(b => ({ id: String(b.id || uid()), name: String(b.name || 'Busy').slice(0, 40), days: wds(b.days), date: parseDate(b.date) ? b.date : null, s: b.s, e: b.e })).filter(b => b.date || b.days.length).slice(0, 40);
+  p.kits = (Array.isArray(p.kits) ? p.kits : []).filter(k => k && k.id && k.id !== 'main').map(k => ({ id: String(k.id), name: String(k.name || 'Kit').slice(0, 20), equip: clamp(Math.round(+k.equip || 0), 0, 2), bar: !!k.bar })).slice(0, 4);
+  const kitIds = new Set(['main', ...p.kits.map(k => k.id)]);
+  const kmap = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => ok(k) && kitIds.has(v)));
+  p.kitDays = kmap(p.kitDays, k => /^[0-6]$/.test(k)); p.kitDates = kmap(p.kitDates, k => !!parseDate(k));
+  const dk = k => /^\d{4}-\d\d-\d\d\|(AM|PM)?$/.test(k);
+  p.done = Object.fromEntries(Object.entries(p.done && typeof p.done === 'object' ? p.done : {}).filter(([k, v]) => dk(k) && (v === 'done' || v === 'skip')));
+  p.doneOn = Object.fromEntries(Object.entries(p.doneOn && typeof p.doneOn === 'object' ? p.doneOn : {}).filter(([k, v]) => p.done[k] && parseDate(v)));
+  p.moves = (Array.isArray(p.moves) ? p.moves : []).filter(x => x && dk(x.key) && parseDate(x.to)).slice(-60);
+  p.trackFrom = parseDate(p.trackFrom) ? p.trackFrom : null;
+  p.reentry = p.reentry && Number.isInteger(p.reentry.week) && p.reentry.mult > 0.5 && p.reentry.mult <= 1 ? { week: p.reentry.week, mult: +p.reentry.mult } : null;
+  p.ticks = Object.fromEntries(Object.entries(p.ticks && typeof p.ticks === 'object' ? p.ticks : {}).filter(([k, v]) => parseDate(k) && v && typeof v === 'object').sort().slice(-60));
+  if (!p.clock || typeof p.clock !== 'object' || !dk(p.clock.key || '')) p.clock = null;
+  const fd = FAM_DEFAULTS(), F = p.fam && typeof p.fam === 'object' ? { ...fd, ...p.fam } : fd;
+  F.on = !!F.on; F.partner = !!F.partner;
+  F.kids = (Array.isArray(F.kids) ? F.kids : []).filter(k => k && isFinite(+k.age)).map(k => ({ age: clamp(Math.round(+k.age), 0, 17) })).slice(0, 8);
+  F.school = wds(F.school);
+  for (const k of ['schoolStart', 'schoolEnd', 'dinner']) if (!hhmm(F[k])) F[k] = fd[k];
+  if (F.kidWake && !hhmm(F.kidWake)) F.kidWake = '';
+  F.travel = clamp(Math.round(+F.travel || 0), 0, 90);
+  F.opts = Object.fromEntries(Object.entries(F.opts && typeof F.opts === 'object' ? F.opts : {}).filter(([k, v]) => FAM_BY[k] && FAM_STATE[v]));
+  F.edits = Object.fromEntries(Object.entries(F.edits && typeof F.edits === 'object' ? F.edits : {}).filter(([k, v]) => FAM_BY[k] && v && typeof v === 'object').map(([k, v]) => [k, { ...(hhmm(v.s) ? { s: v.s } : {}), ...(+v.mins > 0 ? { mins: clamp(Math.round(+v.mins), 5, 240) } : {}) }]));
+  if (!['steal', 'own', 'off'].includes(F.kidMeals)) F.kidMeals = 'steal';
+  F.kidAvoid = Array.isArray(F.kidAvoid) ? [...new Set(F.kidAvoid.filter(c => FOOD_CAT[c]))] : [];
+  p.fam = F;
   return p;
 }
 // One row of check-in history: the readiness it worked out, and what went into it.
@@ -1645,10 +1825,11 @@ function buildModel() {
   const cap = Math.min(m.stage.S, m.stage.R) + 1;
   if (!P.override.P && m.stage.P > cap) { m.info.P.held = m.stage.P; m.info.P.stage = m.stage.P = cap; m.info.P.src = 'held until strength and resilience catch up'; }
   m.bw = P.weight;
-  // Weeks run Monday to Sunday, from the week the plan starts in. Count whole days,
-  // not milliseconds, so a daylight-saving change never loses a week.
-  const start = mondayOf(parseDate(P.planStart) || new Date()), today = new Date();
+  // Weeks run seven days from the day the plan starts, whatever weekday that is.
+  // Count whole days, not milliseconds, so a daylight-saving change never loses a week.
+  const start = parseDate(P.planStart) || new Date(), today = new Date();
   m.planStart = start;
+  m.startWd = (start.getDay() + 6) % 7;
   const days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - start) / 864e5);
   m.notStarted = days < 0;
   m.startsIn = Math.max(0, Math.round((parseDate(P.planStart) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5));
@@ -1865,7 +2046,7 @@ function strengthBlock(letter, m, wk, budget) {
     used.add(pick.id);
     const main = n < 2;
     const d = strengthDose(pick.id, main, st, m, wk);
-    items.push({ ex: pick.id, pat, main, easier: pick.easier, harder: pick.harder, swapped: pick.swapped, d, mins: d.sets * (d.work + d.rest) / 60 });
+    items.push({ ex: pick.id, pat, main, easier: pick.easier, harder: pick.harder, swapped: pick.swapped, alts: P.kits.length ? kitAlts(pat, st, m, pick.id) : [], d, mins: d.sets * (d.work + d.rest) / 60 });
   });
   // Fit the time: drop accessories from the end, then trim sets.
   let total = () => items.reduce((a, x) => a + x.mins, 0);
@@ -2020,10 +2201,12 @@ function weekInfo(weekNo) {
 }
 function planWeek(m, weekNo) {
   const wk = weekInfo(weekNo);
+  // Back after a long break: the first week again runs lighter.
+  if (P.reentry && P.reentry.week === weekNo) { wk.mult *= P.reentry.mult; wk.reentry = true; }
   const avail = P.days.slice().sort((a, b) => a - b);
   const D = avail.length, M = P.minutes;
-  const days = DAYS.map((name, idx) => ({ idx, name, avail: avail.includes(idx), units: [], sessions: [] }));
-  if (!D) return { wk, days, units: [] };
+  const days = DAYS.map((name, idx) => ({ idx, name, off: offOf(idx, m), date: isoDate(dateOf(weekNo, idx, m)), avail: avail.includes(idx), units: [], sessions: [] }));
+  if (!D) { applyMoves(days, m); assignWeekly(days, weekNo); return { wk, days }; }
   const a = m.athlete, b = m.band;
 
   // How many of each kind of session this week.
@@ -2090,8 +2273,8 @@ function planWeek(m, weekNo) {
       const hardNear = near.filter(x => x.units.some(y => y.hard)).length;
       if (d.idx === recoveryDay && (u.hard || u.k === 'long' || u.k === 'pow')) c += 100;
       if (u.k === 'long') { if (d.idx >= 5) c -= 3; if (d.idx === 6) c -= 0.5; }
-      if (u.k === 'gateB') { const ga = days.find(x => x.units.some(y => y.k === 'gateA')); if (ga && d.idx <= ga.idx) c += 5; }
-      if (u.k === 'gateA') c += d.idx * 0.3;
+      if (u.k === 'gateB') { const ga = days.find(x => x.units.some(y => y.k === 'gateA')); if (ga && d.off <= ga.off) c += 5; }
+      if (u.k === 'gateA') c += d.off * 0.3;
       if (u.hard) {
         c += hardNear * 2;
         if (u.k === 'str' && ks.includes('str')) c += 100;
@@ -2115,7 +2298,7 @@ function planWeek(m, weekNo) {
       const add = est(u) + (d.units.length ? 0 : 15);
       if (mins + add > cap) c += 3 + (mins + add - cap) / 5;
       if (isMain(u) && d.units.filter(isMain).length >= (P.doubles ? 2 : 1)) c += isMain(u) && u.k === 'str' && prior === 'E' && ks.includes('hard') ? 2 : 6;
-      c += d.idx * 0.01;
+      c += d.off * 0.01;
       if (c < bestCost) { bestCost = c; best = d; }
     }
     if (best && bestCost < 90) best.units.push(u);
@@ -2134,7 +2317,8 @@ function planWeek(m, weekNo) {
       const am = [first, ...extras.filter(u => u.k === 'pow' && first.k !== 'easy')];
       groups = [am, d.units.filter(u => !am.includes(u))];
     }
-    groups.forEach((g, gi) => {
+    // Each day is built with the kit it has (a gym day, a travel day).
+    groups.forEach((g, gi) => withKit(kitFor(d), () => {
       const sess = { day: d.idx, slot: groups.length > 1 ? (gi ? 'PM' : 'AM') : '', blocks: [], recovery: d.idx === recoveryDay };
       const ordered = g.slice().sort((x, y) => {
         const rank = u => u.k === 'pow' ? 0 : u.k === 'gateA' ? 1 : u.k === 'gateB' ? 1 : (prior === 'E' ? ({ hard: 2, long: 2, easy: 3, str: 4 }[u.k]) : ({ str: 2, hard: 3, long: 3, easy: 4 }[u.k])) ?? (u.k === 'res' ? 6 : 7);
@@ -2157,7 +2341,8 @@ function planWeek(m, weekNo) {
         else {
           const budget = eBudget;
           const type = sess.recovery ? 'recovery' : u.k === 'long' ? 'long' : u.type;
-          sess.blocks.push(enduranceBlock(type, u.mode, m, wk, type === 'long' ? Math.max(budget, Math.round(M * (b.E === 'high' ? 2 : 1.5))) : budget));
+          const mode = P.equip === 0 && MACHINE_MODES.has(u.mode) ? (m.inj.impactPain ? 'walk' : 'run') : u.mode;
+          sess.blocks.push(enduranceBlock(type, mode, m, wk, type === 'long' ? Math.max(budget, Math.round(M * (b.E === 'high' ? 2 : 1.5))) : budget));
         }
       }
       if (!sess.blocks.length) return;
@@ -2167,12 +2352,15 @@ function planWeek(m, weekNo) {
       const e = sess.blocks.find(x => x.kind === 'E');
       if (e && e.steps[0]?.kind === 'warm' && sess.blocks[1] === e) sess.blocks.splice(0, 1);
       else if (e && !e.steps.some(s => s.kind === 'warm') && sess.blocks[1] === e && e.type !== 'tempo') sess.blocks.splice(0, 1, { kind: 'W', title: 'Warm-up', steps: [{ label: 'Start the first 5–10 minutes extra easy', secs: 0 }], minutes: 0 });
+      if (wk.reentry) for (const b of sess.blocks) if (b.kind === 'S') for (const it of b.items) { it.d.sets = Math.max(2, it.d.sets - 1); it.mins = it.d.sets * (it.d.work + it.d.rest) / 60; }
       fitSession(sess, M);
       sess.minutes = sess.blocks.reduce((s, x) => s + (x.minutes || 0), 0);
       sess.hard = sess.blocks.some(x => x.kind === 'S' || x.kind === 'T' || (x.kind === 'E' && x.hard));
       sess.title = sessionTitle(sess);
+      const kit = kitFor(d);
+      if (kit.id !== 'main') sess.kit = kit.name;
       d.sessions.push(sess);
-    });
+    }));
   }
 
   // Swaps the person made for this week.
@@ -2183,7 +2371,13 @@ function planWeek(m, weekNo) {
     }
   }
   fillCoverage(days, m, wk);
-  for (const d of days) d.sessions.forEach(s => { s.minutes = s.blocks.reduce((t, x) => t + (x.minutes || 0), 0); });
+  applyMoves(days, m);
+  for (const d of days) d.sessions.forEach(s => { s.minutes = s.blocks.reduce((t, x) => t + (x.minutes || 0), 0); s.date = d.date; });
+  // Number the sessions in the order they come, for names that hold on any weekday.
+  let no = 0;
+  for (const d of days.slice().sort((a, b) => a.off - b.off)) d.sessions.forEach(s => { s.no = ++no; });
+  days.forEach(d => d.sessions.forEach(s => { s.of = no; }));
+  assignWeekly(days, weekNo);
   return { wk, days };
 }
 // Trim a session that runs well past the time available.
@@ -2355,14 +2549,22 @@ function fuelFor(d, m) {
 }
 function sessionTimes(d, sessions) {
   const times = [];
-  const wake = toMin(P.wake);
+  const wake = toMin(P.wake), bed = wake + 1440 - Math.round(P.sleep * 60);
+  // Training keeps clear of time blocks and fixed family jobs, moving to the nearest
+  // free window (with 10 minutes to get ready and 15 to wash and change after).
+  const busy = d.date ? lifeFixed(d, wake, bed, weekOfDate(d.date)).map(x => ({ s: x.s, e: x.e })) : [];
+  const work = P.desk && P.workDays.includes(d.idx) ? { s: toMin(P.workStart), e: toMin(P.workEnd) } : null;
   (sessions || d.sessions).forEach((s, i) => {
     let start = toMin(P.sessionTime);
     if (s.slot === 'AM') start = Math.min(wake + 75, 9 * 60);
     if (s.slot === 'PM') start = Math.max(toMin(P.sessionTime), Math.min(wake + 75, 9 * 60) + 6 * 60);
     // A start before waking can't happen: move it to just after.
     if (start < wake + 10 && start > wake - 6 * 60) start = wake + 10;
-    times.push({ s, start, end: start + (s.minutes || 45) });
+    const len = s.minutes || 45;
+    // If it has to move, it moves outside work hours (unless you planned it inside them).
+    if (busy.length) { const inWork = work && overlaps({ s: start, e: start + len }, work); const t = nearestFree(start, len, work && !inWork ? [...busy, work] : busy, wake + 10, bed - 30, 10, 15); if (t != null) start = t; }
+    times.push({ s, start, end: start + len, moved: start !== toMin(P.sessionTime) && !s.slot });
+    busy.push({ s: start, e: start + len });
   });
   return times;
 }
@@ -2377,9 +2579,16 @@ function mealPlan(d, f, sessions) {
   let bt = wake + 30;
   const early = ses.find(x => bt > x.start - 60 && bt < x.end);
   if (early) bt = early.end + 30;
+  // With a family: breakfast with the kids on school mornings and dinner at the
+  // family dinner time, unless training is in the way.
+  const fam = P.fam.on && (P.fam.kids || []).length && d.date, wk = fam ? weekOfDate(d.date) : 0;
+  const famOn = id => fam && famApplies(FAM_BY[id]) && famMine(FAM_BY[id], d, wk);
+  let dt = Math.min(19 * 60, bed - 150), famDin = false;
+  if (famOn('ev_dinner')) { const t = toMin(P.fam.dinner); if (!ses.some(x => t > x.start - 20 && t < x.end + 15) && t < bed - 60) { dt = t; famDin = true; } }
+  if (!early && famOn('am_bfast') && P.fam.school.includes(d.idx)) { const t = famCtx(d, wake, bed).kidWake + 15; if (t >= first && !ses.some(x => t > x.start - 30 && t < x.end + 15)) bt = t; }
   ev.push({ t: bt, name: 'Breakfast', w: 1.2, main: true });
   ev.push({ t: Math.max(12 * 60 + 30, bt + 180), name: 'Lunch', w: 1.2, main: true });
-  ev.push({ t: Math.min(19 * 60, bed - 150), name: 'Dinner', w: 1.2, main: true });
+  ev.push({ t: dt, name: 'Dinner', w: 1.2, main: true, fam: famDin });
   for (const x of ses) {
     const gap = x.start - wake;
     // Under 20 minutes from waking there is no time to eat first; under an hour, a small bite.
@@ -2393,7 +2602,8 @@ function mealPlan(d, f, sessions) {
   for (const e of ev) {
     const near = out.find(o => Math.abs(o.t - e.t) < 75);
     if (near) {
-      near.w += e.w * 0.5; near.pre = near.pre || e.pre; near.post = near.post || e.post;
+      near.w += e.w * 0.5; near.pre = near.pre || e.pre; near.post = near.post || e.post; near.fam = near.fam || e.fam;
+      if (e.fam) near.t = e.t;
       if (e.main && !near.main) { near.name = near.post ? `${e.name} (recovery meal)` : e.name; near.main = true; }
       else if (e.post) near.name = near.main ? `${near.name} (recovery meal)` : e.name;
       if (e.post || e.pre) near.t = e.post ? Math.max(near.t, e.t) : Math.min(near.t, e.t);
@@ -2406,6 +2616,11 @@ function mealPlan(d, f, sessions) {
     if (o.t < first) o.t = first;
     const inSes = ses.find(x => o.t > x.start - 10 && o.t < x.end);
     if (inSes && !o.post) o.t = o.pre ? Math.max(first, inSes.start - 15) : inSes.end + 20;
+  }
+  // Nor during a time block or a fixed family job (eating with the kids is fine).
+  if (d.date) {
+    const fixed = lifeFixed(d, wake, bed, weekOfDate(d.date)).filter(x => !x.hidden && !(x.fam && x.fam.kid === 'b') && !(x.fam && x.fam.id === 'pm_snack'));
+    for (const o of out) for (let g = 0; g < 4; g++) { const b = fixed.find(x => o.t >= x.s && o.t < x.e); if (!b || o.fam) break; o.t = b.e + 5; }
   }
   out.sort((a, b) => a.t - b.t);
   // Match the number of eating times the person wants.
@@ -2426,7 +2641,7 @@ function mealPlan(d, f, sessions) {
     let tip = o.post ? `About ${Math.round(0.3 * P.weight)}–${Math.round(0.4 * P.weight)} g protein with carbohydrate; sooner if you train again within 8 hours.` :
       o.pre ? 'Easy to digest: carbohydrate, a little protein, low fat and fibre.' :
         o.sleep ? '30–40 g of slow protein (milk, yogurt, cottage cheese) supports overnight recovery.' : 'Protein, vegetables, carbohydrate to match the day, healthy fats.';
-    return { time: hm(Math.round(o.t / 5) * 5), name: o.name, carbs, protein: o.sleep ? Math.max(30, Math.min(40, perP)) : perP, tip };
+    return { time: hm(Math.round(o.t / 5) * 5), name: o.name, fam: !!o.fam, carbs, protein: o.sleep ? Math.max(30, Math.min(40, perP)) : perP, tip };
   });
 }
 
@@ -2529,7 +2744,7 @@ function buildMeals(d, f, styleId, seed, sessions) {
   return built.map(({ slot, type, opt, items }) => {
     for (const [id, u] of items) if (WHOLE_FOODS.has(id) && u % 1) items.set(id, Math.ceil(u));
     const t = sumOf(items);
-    return { time: slot.time, name: slot.name, type, dish: opt.dish, swaps: opt.swaps || [], tip: slot.tip, items: [...items].map(([id, u]) => ({ id, u, g: Math.round(FOOD[id].g * u / 5) * 5 })),
+    return { time: slot.time, name: slot.name, fam: slot.fam, type, dish: opt.dish, swaps: opt.swaps || [], tip: slot.tip, items: [...items].map(([id, u]) => ({ id, u, g: Math.round(FOOD[id].g * u / 5) * 5 })),
       kcal: Math.round(t.kcal), c: Math.round(t.c), p: Math.round(t.p), f: Math.round(t.f), fib: Math.round(t.fib), target: slot };
   });
 }
@@ -2597,6 +2812,344 @@ function sessionMedNotes(s) {
 }
 const medHTML = list => list.map(n => `<div class="medn"><b>${esc(n.name)}:</b> ${esc(n.text)}</div>`).join('');
 
+// =============================================================================
+// Life around training: time blocks, family, kit, and sessions done or missed
+// =============================================================================
+// Everything here is placed around a day in minutes from that day's midnight, the
+// same as the Day timeline. Fixed things (your own time blocks, school runs,
+// bedtimes) are placed first; training moves to the nearest free window; meals
+// follow; then the flexible family jobs fill the gaps that are left.
+
+// ---------- Your own time blocks ----------
+// P.blocks: { id, name, days: [weekdays], date (one-off, optional), s, e: 'HH:MM' }
+const blockOn = (b, d) => b.date ? b.date === d.date : b.days.includes(d.idx);
+function ownBlocks(d) {
+  return P.blocks.filter(b => blockOn(b, d)).map(b => {
+    let s = toMin(b.s), e = toMin(b.e);
+    if (e <= s) e += 1440;
+    return { s, e, kind: 'block', title: b.name || 'Busy', sub: b.date ? 'One-off block' : 'Your time block', id: 'b:' + b.id };
+  });
+}
+
+const kidAges = () => (P.fam.kids || []).map(k => k.age);
+const famApplies = o => { const a = kidAges(); return a.some(x => x >= o.ages[0] && x <= o.ages[1]); };
+// Me (every time), Shared (every other time, with a partner), or Off.
+function famState(o) {
+  const s = P.fam.opts[o.id];
+  if (s && FAM_STATE[s]) return s;
+  // With a partner, jobs are shared by default; family meals and time together are not.
+  return o.def && famApplies(o) ? (P.fam.partner && !o.merge && o.cat !== 'active' ? 'share' : 'me') : 'off';
+}
+const dayNum = date => Math.round(parseDate(date) / 864e5);
+// Shared jobs: daily ones alternate by day, weekly ones by week.
+function famMine(o, d, weekNo) {
+  const st = famState(o);
+  if (st === 'off') return false;
+  if (st === 'me') return true;
+  // Staggered by job, so each of you has about half of them on any day.
+  const k = FAM.indexOf(o);
+  return o.when === 'daily' || o.when === 'school' || o.when === 'eve' ? (dayNum(d.date) + k) % 2 === 0 : (weekNo + k) % 2 === 1;
+}
+// What a family day looks like: when the kids wake, leave, come home and go to bed.
+function famCtx(d, wake, bed) {
+  const F = P.fam, ages = kidAges(), young = Math.min(...ages);
+  const school = F.school.includes(d.idx), tom = F.school.includes((d.idx + 1) % 7);
+  const ss = toMin(F.schoolStart), se = toMin(F.schoolEnd), tr = F.travel;
+  const depart = ss - Math.max(5, tr) - 5;
+  const kidWake = F.kidWake ? toMin(F.kidWake) : Math.min(depart - 55, 7 * 60 + 30);
+  const kidBed = ((kidWake - kidSleep(young) * 60) % 1440 + 1440) % 1440;
+  const dinner = toMin(F.dinner);
+  return { d, school, tom, wake, bed, kidWake, depart, pick: se - Math.max(5, tr), home: school ? se + Math.max(5, tr) : wake + 60, kidBed: kidBed < 12 * 60 ? kidBed + 1440 : kidBed, dinner, ages };
+}
+// Family jobs that land on this day, with their windows. Weekly jobs are spread
+// over the week by assignWeekly().
+function famItems(d, wake, bed, weekNo) {
+  if (!P.fam.on || !(P.fam.kids || []).length) return [];
+  const c = famCtx(d, wake, bed), out = [];
+  for (const o of FAM) {
+    if (o.merge || !famMine(o, d, weekNo) || !famApplies(o)) continue;
+    if (o.when === 'school' && !c.school) continue;
+    if (o.when === 'eve' && !c.tom) continue;
+    if (/^w\d/.test(o.when) && !(d.chores || []).includes(o.id)) continue;
+    if (o.rest && d.sessions.length) continue;
+    const ed = P.fam.edits[o.id] || {};
+    let mins = o.mins;
+    if (o.run) mins = Math.max(10, P.fam.travel * 2);
+    if (o.id === 'pm_home') { const g = Math.max(...c.ages.filter(a => a >= 6).map(a => a - 5)); mins = clamp(g * 10, 10, 60); }
+    if (ed.mins > 0) mins = ed.mins;
+    let at = o.at(c);
+    if (ed.s) at = toMin(ed.s);
+    if (Array.isArray(at) && at[1] - at[0] < mins) at = [at[0], at[0] + mins];
+    out.push({ o, mins, at, fixed: !Array.isArray(at), title: famTitle(o, d, weekNo, c), sub: famSub(o, c, d, weekNo), kind: o.kind });
+  }
+  return out;
+}
+function famTitle(o, d, weekNo, c) {
+  if (o.id === 'ch_clean') return `Deep-clean: ${CLEAN_ZONES[(weekNo - 1) % CLEAN_ZONES.length]}`;
+  if (o.id === 'ch_maint') return `Home: ${HOME_JOBS[(weekNo - 1) % HOME_JOBS.length]}`;
+  if (o.id === 'am_drop' && P.fam.travel < 5) return 'To the bus stop or school gate';
+  if (o.id === 'pm_pick' && P.fam.travel < 5) return 'Meet them from the bus or school';
+  return o.name;
+}
+function famSub(o, c, d, weekNo) {
+  const ages = c.ages, n = dayNum(d.date);
+  if (o.id === 'sk_chore') return ages.filter(a => a >= 2).map(a => `Age ${a}: ${byAge(CHORES_BY_AGE, a)[n % 5]}`).join(' · ');
+  if (o.id === 'sk_life') return ages.filter(a => a >= 3).map(a => { const l = byAge(LIFE_SKILLS, a); return `Age ${a}: ${l[weekNo % l.length]}`; }).join(' · ');
+  if (o.kid) return kidFoodLine(o.kid, d, c);
+  return o.note || '';
+}
+// Weekly family jobs, spread over the days that have the most room: days off work
+// first, then days with less training, never more than two weekly jobs on one day.
+function assignWeekly(days, weekNo) {
+  days.forEach(d => { d.chores = []; });
+  if (!P.fam.on || !(P.fam.kids || []).length) return;
+  const load = d => (P.desk && P.workDays.includes(d.idx) ? 300 : 0) + d.sessions.reduce((a, s) => a + s.minutes, 0) + d.chores.length * 90 + (P.fam.school.includes(d.idx) ? 60 : 0);
+  const order = days.slice().sort((a, b) => a.off - b.off);
+  for (const o of FAM) {
+    const n = +(/^w(\d)$/.exec(o.when) || [])[1];
+    if (!n || o.merge === 'session' || !famApplies(o) || famState(o) === 'off') continue;
+    const picked = [];
+    for (let k = 0; k < n; k++) {
+      // Spread repeats: a second laundry day is at least two days from the first.
+      const ok = order.filter(d => !picked.some(p => Math.abs(p.off - d.off) < 2) && d.chores.length < 2);
+      const pool = ok.length ? ok : order;
+      // Plan meals the day before the shop.
+      let best = null;
+      if (o.id === 'ch_mealplan') { const g = order.find(d => d.chores.includes('ch_grocery')); if (g) best = order[(g.off + 6) % 7]; }
+      if (o.id === 'ch_batch') { const g = order.find(d => d.chores.includes('ch_grocery')); if (g) best = g; }
+      if (!best) best = pool.slice().sort((a, b) => load(a) - load(b) || a.off - b.off)[0];
+      best.chores.push(o.id); picked.push(best);
+    }
+  }
+  // sk_cook rides on the dinner prep of its days.
+}
+
+// ---------- Kid-friendly food ----------
+// Foods that suit children's plates as they are, before seasoning or sauce.
+const KID_OK = new Set(['oats', 'rice', 'brownrice', 'pasta', 'quinoa', 'potato', 'sweetpotato', 'bread', 'bagel', 'tortilla', 'cereal', 'ricecake', 'banana', 'apple', 'orange', 'berries', 'chicken', 'beef', 'salmon', 'tuna', 'turkey', 'eggs', 'greek', 'milk', 'cottage', 'cheese', 'tofu', 'blackbeans', 'chickpeas', 'lentils', 'pb', 'hummus', 'broccoli', 'mixedveg', 'salad', 'avocado', 'soymilk']);
+// Portion of a usual adult serving, by age (roughly in line with USDA MyPlate amounts).
+const kidShare = a => a <= 3 ? 0.35 : a <= 8 ? 0.5 : a <= 13 ? 0.75 : 1;
+const kidBand = a => a <= 3 ? '1–3' : a <= 8 ? '4–8' : a <= 13 ? '9–13' : '14+';
+// Dishes children usually eat, for when the main meal won't do or you want their own.
+// name | food groups it uses (to respect allergies) | prep minutes | how
+const KID_DISHES = {
+  b: [['Overnight oats with banana', ['grains', 'dairy'], 3, 'Mix oats with milk and yogurt the night before; top with sliced banana.'],
+    ['Egg muffins and fruit', ['eggs', 'dairy', 'veg'], 5, 'Bake a tray of eggs whisked with cheese and chopped veg (20 min at 180 °C / 350 °F) at the weekend; reheat 30 s.'],
+    ['Peanut butter toast and a banana', ['gluten', 'peanut', 'fruit'], 3, 'Toast, spread thinly, slice the banana on top.'],
+    ['Cereal with milk and berries', ['gluten', 'dairy', 'fruit'], 2, 'Pick a low-sugar, iron-fortified cereal.'],
+    ['Yogurt, granola and fruit', ['dairy', 'grains', 'fruit'], 2, 'Let them build it themselves.']],
+  l: [['Turkey and cheese roll-ups, crackers, grapes', ['poultry', 'dairy', 'gluten', 'fruit'], 5, 'Roll turkey around cheese sticks; cut grapes lengthwise for under-5s.'],
+    ['Hummus, pita and veg sticks', ['legumes', 'gluten', 'veg'], 5, 'Cucumber, carrot and pepper sticks; a small pot of hummus.'],
+    ['Pasta salad with peas and cheese', ['gluten', 'dairy', 'veg'], 5, 'Use leftover pasta; add peas, cubes of cheese and a little olive oil.'],
+    ['Bean and cheese quesadilla wedges', ['legumes', 'dairy', 'gluten'], 6, 'Cook 2 min a side, cool, cut into wedges; good cold.'],
+    ['Rice bowl in a thermos', ['grains', 'poultry', 'veg'], 4, 'Hot leftover rice, chicken and veg in a pre-warmed thermos.']],
+  d: [['Build-your-own tacos', ['red', 'gluten', 'dairy', 'veg'], 15, 'Everyone fills their own: mince, cheese, lettuce, tomato, mild salsa.'],
+    ['Pita pizzas', ['gluten', 'dairy', 'veg'], 12, 'Tomato sauce, cheese and toppings on pitas, 8–10 min at 200 °C / 400 °F.'],
+    ['Chicken and veg fried rice', ['poultry', 'grains', 'eggs', 'veg'], 15, 'Day-old rice, diced chicken, peas and carrots, a scrambled egg.'],
+    ['Spaghetti with meat sauce', ['gluten', 'red', 'veg'], 20, 'Hide grated carrot and courgette in the sauce.'],
+    ['Breakfast for dinner', ['eggs', 'gluten', 'fruit'], 10, 'Scrambled eggs, toast fingers and fruit.']],
+  s: [['Apple slices and peanut butter', ['fruit', 'peanut'], 2, ''], ['Cheese and crackers', ['dairy', 'gluten'], 1, ''], ['Yogurt and berries', ['dairy', 'fruit'], 1, ''],
+    ['Veg sticks and hummus', ['veg', 'legumes'], 3, ''], ['Banana and a glass of milk', ['fruit', 'dairy'], 1, ''], ['Popcorn (age 4 and up)', ['grains'], 3, '']],
+};
+const kidBlocked = () => new Set(P.fam.kidAvoid || []);
+function kidDish(type, n) {
+  const B = kidBlocked(), list = (KID_DISHES[type] || KID_DISHES.s).filter(x => !x[1].some(c => B.has(c)));
+  return list.length ? list[((n % list.length) + list.length) % list.length] : null;
+}
+// The children's version of an adult meal: the plain parts, set aside before seasoning,
+// at their portion; or a dish of their own when nothing on the plate suits them.
+function kidPlate(meal, n) {
+  if (!P.fam.on || !(P.fam.kids || []).length || P.fam.kidMeals === 'off') return null;
+  const B = kidBlocked(), catOf = id => FOOD_CATS.filter(c => c[2].includes(id)).map(c => c[0]);
+  const ok = meal.items.filter(it => KID_OK.has(it.id) && !catOf(it.id).some(c => B.has(c)));
+  const type = /^(b|l|d)$/.test(meal.type) ? meal.type : 's';
+  if (P.fam.kidMeals === 'steal' && ok.length >= Math.min(2, meal.items.length)) {
+    const bands = [...new Set(kidAges().map(kidBand))];
+    const part = (it, a) => { const fd = FOOD[it.id], sh = kidShare(a); if (!fd.one) return `${Math.round(Math.min(it.g, 120) * sh / 5) * 5 || 5} g ${fd.name}`; const u = Math.max(0.5, Math.round(Math.min(it.u, 1.5) * sh * 2) / 2); return foodText({ id: it.id, u, g: Math.round(fd.g * u) }); };
+    const per = bands.map(b => { const a = { '1–3': 2, '4–8': 6, '9–13': 11, '14+': 15 }[b]; return `ages ${b}: ${ok.map(it => part(it, a)).join(', ')}`; });
+    return { mode: 'steal', mins: 0, text: `Set aside before you season or sauce it, ${per.join('; ')}. Serve the parts side by side.${ok.some(it => FOOD_CATS.find(c => c[0] === 'fruit')[2].includes(it.id)) ? '' : ' Add fruit or a glass of milk.'}` };
+  }
+  const dish = kidDish(type, n);
+  if (!dish) return null;
+  return { mode: 'own', mins: dish[2], dish: dish[0], text: `${dish[0]}. ${dish[3]}`.trim() };
+}
+function kidFoodLine(type, d, c) {
+  if (P.fam.kidMeals === 'off') return '';
+  const dish = kidDish(type, dayNum(d.date));
+  if (!dish) return '';
+  return type === 'l' ? `Lunchbox idea: ${dish[0]}. ${dish[3]}`.trim() : type === 's' ? `Snack idea: ${dish[0]}.` : `Idea: ${dish[0]}. ${dish[3]}`.trim();
+}
+
+// ---------- Placing things in a day ----------
+const overlaps = (a, b, pad = 0) => a.s < b.e + pad && b.s < a.e + pad;
+// The free start nearest `want` for something `len` minutes long, between lo and hi,
+// clear of every busy span (with a margin before and after). Later wins a tie.
+function nearestFree(want, len, busy, lo, hi, before = 0, after = 0) {
+  for (let k = 0; k <= 96; k++) {
+    for (const t of k ? [want + k * 15, want - k * 15] : [want]) {
+      if (t < lo || t + len > hi) continue;
+      const me = { s: t - before, e: t + len + after };
+      if (!busy.some(b => overlaps(me, b))) return t;
+    }
+  }
+  return null;
+}
+// The first free start inside a window.
+function firstFree(a, b, len, busy) {
+  for (let t = Math.ceil(a / 5) * 5; t + len <= b; t += 5) if (!busy.some(x => overlaps({ s: t, e: t + len }, x))) return t;
+  return null;
+}
+// Fixed life blocks for a day: your own blocks and the family jobs with set times.
+function lifeFixed(d, wake, bed, weekNo) {
+  const own = ownBlocks(d);
+  const fam = famItems(d, wake, bed, weekNo).filter(x => x.fixed).map(x => ({ s: x.at, e: x.at + x.mins, kind: x.kind, title: x.title, sub: x.sub, id: 'f:' + x.o.id, fam: x.o }));
+  // Family dinner holds its time too; it shows as the dinner meal, so it is hidden here.
+  if (P.fam.on && (P.fam.kids || []).length && famMine(FAM_BY.ev_dinner, d, weekNo)) { const t = toMin(P.fam.dinner); fam.push({ s: t, e: t + 30, kind: 'fam', title: 'Family dinner', id: 'f:ev_dinner', fam: FAM_BY.ev_dinner, hidden: true }); }
+  return [...own, ...fam];
+}
+const weekOfDate = date => { const n = Math.round((parseDate(date) - new Date(M.planStart.getFullYear(), M.planStart.getMonth(), M.planStart.getDate())) / 864e5); return Math.floor(n / 7) + 1; };
+
+// ---------- Kits: equipment in different places ----------
+// The usual kit is Setup → Schedule's equipment; others (a gym, travel) can be set
+// for weekdays or single dates, and each session is built for the kit it has.
+const KIT_LEVELS = [[0, 'Bodyweight and a band'], [1, 'Dumbbells or kettlebells'], [2, 'Full gym']];
+const kitList = () => [{ id: 'main', name: 'Usual', equip: P.equip, bar: P.bar }, ...P.kits];
+const kitById = id => kitList().find(k => k.id === id) || kitList()[0];
+const kitFor = d => kitById((d.date && P.kitDates[d.date]) || P.kitDays[d.idx] || 'main');
+function withKit(k, fn) {
+  const e = P.equip, b = P.bar;
+  P.equip = k.equip; P.bar = k.bar;
+  try { return fn(); } finally { P.equip = e; P.bar = b; }
+}
+// The same movement with each other kit: what to do if the kit changes on the day.
+function kitAlts(pat, st, m, id) {
+  const out = [], seen = new Set([id]);
+  for (const k of kitList()) {
+    if (k.equip === P.equip && k.bar === P.bar) continue;
+    const pick = withKit(k, () => pickStrength(pat, st, m));
+    if (pick && !seen.has(pick.id)) { seen.add(pick.id); out.push({ kit: k.name, ex: pick.id }); }
+  }
+  return out;
+}
+
+// ---------- Sessions done, skipped, moved or missed ----------
+// P.done: { 'date|slot' (where the session was planned): 'done' | 'skip' }
+// P.moves: [{ key: 'date|slot', to: 'date' }], within the same plan week.
+function applyMoves(days, m) {
+  for (const d of days) d.sessions.forEach(s => { s.key = s.key || `${d.date}|${s.slot}`; });
+  for (const mv of P.moves) {
+    const src = days.find(d => d.sessions.some(s => s.key === mv.key)), dst = days.find(d => d.date === mv.to);
+    if (!src || !dst || src === dst) continue;
+    const i = src.sessions.findIndex(s => s.key === mv.key), s = src.sessions.splice(i, 1)[0];
+    s.day = dst.idx; s.movedFrom = src.date;
+    if (dst.sessions.length) s.slot = 'PM';
+    dst.sessions.push(s);
+  }
+}
+const doneOf = s => P.done[s.key] || null;
+// Plans for other weeks, kept for one render.
+let PLAN_CACHE = new Map();
+function planOf(weekNo) {
+  if (weekNo < 1) return null;
+  if (PLAN && PLAN.wk.no === weekNo) return PLAN;
+  if (!PLAN_CACHE.has(weekNo)) PLAN_CACHE.set(weekNo, planWeek(M, weekNo));
+  return PLAN_CACHE.get(weekNo);
+}
+const dayOfDate = date => { const w = weekOfDate(date), p = planOf(w); return p ? p.days.find(d => d.date === date) : null; };
+const addDays = (date, n) => { const x = parseDate(date); x.setDate(x.getDate() + n); return isoDate(x); };
+const daysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 864e5);
+const keySession = s => s.hard || s.blocks.some(b => b.kind === 'T' || (b.kind === 'E' && /^Long/.test(b.title)));
+// Where a missed session could go: a training day from today to the end of its plan
+// week, never beside or on a hard day if it is hard, never onto a day that already
+// took a moved session, and onto a day with a session only if two a day are allowed.
+function moveTarget(s, fromDate, today) {
+  const w = weekOfDate(fromDate), plan = planOf(w);
+  if (!plan) return null;
+  const hardOn = date => (dayOfDate(date)?.sessions || []).some(x => x.hard && doneOf(x) !== 'skip');
+  for (const d of inOrder(plan)) {
+    if (d.date < today || d.date === fromDate) continue;
+    if (!P.days.includes(d.idx) && d.date !== today) continue;
+    if (d.sessions.some(x => x.movedFrom)) continue;
+    if (d.sessions.length && (!P.doubles || d.sessions.length > 1 || d.sessions[0].hard)) continue;
+    if (s.hard && (hardOn(d.date) || hardOn(addDays(d.date, -1)) || hardOn(addDays(d.date, 1)))) continue;
+    return d.date;
+  }
+  return null;
+}
+// What to do about missed sessions. Short gaps: move key sessions inside the week or
+// let them go. Ten days or more: repeat the week you last trained in. Four weeks or
+// more: restart that block, the first week lighter. Strength holds for about three
+// weeks without training, while endurance (VO2max) drops measurably within two to
+// four (Mujika and Padilla 2000; McMaster 2013).
+const GAP_REPEAT = 10, GAP_RESTART = 28;
+function missedAdvice(m, today = isoDate(new Date())) {
+  if (!P.trackFrom || m.notStarted) return null;
+  const from = P.trackFrom > isoDate(m.planStart) ? P.trackFrom : isoDate(m.planStart);
+  const doneDates = Object.entries(P.done).filter(([, v]) => v === 'done').map(([k]) => P.doneOn[k] || k.split('|')[0]).filter(x => x <= today).sort();
+  const last = doneDates.length ? doneDates[doneDates.length - 1] : null;
+  const since = last && last > from ? last : from;
+  const gap = daysBetween(since, today);
+  const missed = [];
+  for (let k = 1; k <= 14; k++) {
+    const date = addDays(today, -k);
+    if (date < from) break;
+    const d = dayOfDate(date);
+    if (!d) continue;
+    for (const s of d.sessions) if (!doneOf(s)) missed.push({ s, date });
+  }
+  if (gap >= GAP_RESTART && missed.length) {
+    const lw = weekOfDate(last || from), block = Math.floor((Math.max(1, lw) - 1) / 4) * 4 + 1;
+    return { kind: 'restart', gap, week: block, missed };
+  }
+  if (gap >= GAP_REPEAT && missed.length) return { kind: 'repeat', gap, week: Math.max(1, weekOfDate(last || from)), missed };
+  const tw = weekOfDate(today);
+  const list = missed.filter(x => weekOfDate(x.date) === tw).map(x => ({ ...x, key: keySession(x.s), to: keySession(x.s) ? moveTarget(x.s, x.date, today) : null }));
+  const older = missed.filter(x => weekOfDate(x.date) !== tw);
+  if (!list.length && !older.length) return null;
+  return { kind: 'sessions', gap, list, older };
+}
+// Start week `weekNo` again today: today becomes its first day.
+function restartAt(weekNo, light) {
+  const t = new Date();
+  P.planStart = isoDate(new Date(t.getFullYear(), t.getMonth(), t.getDate() - (weekNo - 1) * 7));
+  P.reentry = light ? { week: weekNo, mult: light } : null;
+  P.trackFrom = isoDate(t);
+  P.moves = [];
+}
+function markDone(key, v, on = isoDate(new Date())) {
+  if (v) { P.done[key] = v; P.doneOn[key] = on; } else { delete P.done[key]; delete P.doneOn[key]; }
+  if (!P.trackFrom) P.trackFrom = on < key.split('|')[0] ? on : key.split('|')[0];
+}
+
+// ---------- Messages with IntervalTimer on the same site ----------
+// Both apps live on sonusario.github.io, so they share localStorage. Routines go to
+// IntervalTimer's inbox (it offers to import them when it opens), and IntervalTimer
+// reports finished runs of these routines back here, which ticks the session off.
+const IT_INBOX = 'interval:inbox', FPP_INBOX = 'fpp:inbox';
+function sendToIT(file, fname) {
+  try {
+    const box = JSON.parse(localStorage.getItem(IT_INBOX) || '[]');
+    box.push({ from: 'Fitness Paths', at: Date.now(), file });
+    localStorage.setItem(IT_INBOX, JSON.stringify(box.slice(-8)));
+    window.open('../IntervalTimer/', 'intervaltimer');
+    toast('Sent. IntervalTimer offers to import it when it opens');
+  } catch (e) { download(fname, file); toast('Saved as a file. In IntervalTimer: Settings → Import routines'); }
+}
+// Send to IntervalTimer on this site, or save a file when asked to (the Export tabs' switch).
+function deliver(fname, file) {
+  if (VIEW.asFile) { download(fname, file); toast('Saved. In IntervalTimer: Settings → Import routines'); }
+  else sendToIT(file, fname);
+}
+const asFileBox = () => `<label class="row small" style="margin:6px 0"><input type="checkbox" data-asfile${VIEW.asFile ? ' checked' : ''}> Save files instead of sending straight to IntervalTimer</label>`;
+function readInbox() {
+  let box = [];
+  try { box = JSON.parse(localStorage.getItem(FPP_INBOX) || '[]'); localStorage.removeItem(FPP_INBOX); } catch (e) { return 0; }
+  let n = 0;
+  for (const r of Array.isArray(box) ? box : []) if (r && typeof r.key === 'string' && /^\d{4}-\d\d-\d\d\|/.test(r.key) && P.done[r.key] !== 'done') { markDone(r.key, 'done', isoDate(new Date(+r.at || Date.now()))); n++; }
+  if (n) save();
+  return n;
+}
+
 // ---------- The whole day ----------
 // Exercises for one desk break, rotating so the day touches eyes, neck, upper
 // back, wrists, hips and legs. Injuries skip what strains them.
@@ -2620,35 +3173,76 @@ function deskItems(mins, n, avoid, light) {
   else if (left > 0 && !out.includes(DESK_EX.eyes)) out.push(DESK_EX.eyes);
   return out;
 }
-const KIND_NAME = { wake: 'Wake', med: 'Medicine', train: 'Training', prep: 'Meal prep', meal: 'Meals', work: 'Focus work', break: 'Breaks', wind: 'Wind down', sleep: 'Sleep' };
-const KIND_RANK = { wake: 0, med: 1, prep: 2, meal: 3, train: 4, break: 5, work: 6, wind: 7, sleep: 8 };
+const KIND_NAME = { wake: 'Wake', med: 'Medicine', train: 'Training', prep: 'Meal prep', meal: 'Meals', fam: 'Family', active: 'Active together', skill: 'Teaching', chore: 'Chores', block: 'Blocked time', work: 'Focus work', break: 'Breaks', wind: 'Wind down', sleep: 'Sleep' };
+const KIND_RANK = { wake: 0, med: 1, block: 2, fam: 3, prep: 4, meal: 5, train: 6, active: 7, skill: 8, chore: 9, break: 10, work: 11, wind: 12, sleep: 13 };
+const LIFE_KINDS = new Set(['block', 'fam', 'active', 'skill', 'chore']);
 // Every part of one day from waking to sleep, in minutes from that day's midnight.
 function dayTimeline(d, m, sessions) {
   sessions = sessions || d.sessions;
   const wake = toMin(P.wake), bed = wake + 1440 - Math.round(P.sleep * 60);
+  const weekNo = d.date ? weekOfDate(d.date) : 1, n = d.date ? dayNum(d.date) : d.idx;
   const f = fuelFor(d, m);
   const meals = mealPrep(buildMeals(d, f, P.diet, P.mealSeed, sessions));
   const late = t => t < wake - 60 ? t + 1440 : t;
+  const famOn = P.fam.on && (P.fam.kids || []).length && d.date;
+  // The kids' plates: breakfast, lunch on days off school, and dinner.
+  if (famOn) meals.forEach((ml, i) => {
+    if (!/^(b|l|d)$/.test(ml.type) || (ml.type === 'l' && P.fam.school.includes(d.idx))) return;
+    const kid = kidPlate(ml, n + i);
+    if (!kid) return;
+    ml.kid = kid;
+    if (kid.mins) { ml.prep.splice(ml.prep.length - 1, 0, { mins: kid.mins, text: `For the kids: ${kid.text}` }); ml.prepMins = Math.min(60, Math.max(ml.prepMins, 5) + kid.mins); }
+  });
+  // Cooking together: dinner prep takes 10 minutes longer and the kids get jobs.
+  if (famOn && (d.chores || []).includes('sk_cook') && famApplies(FAM_BY.sk_cook)) {
+    const dn = meals.find(ml => ml.type === 'd');
+    if (dn) { dn.prep.splice(0, 0, { mins: 10, text: `Cook together. ${kidAges().filter(a => a >= 3).map(a => `Age ${a}: ${byAge(COOK_JOBS, a)}`).join('; ')}.` }); dn.prepMins = Math.min(60, Math.max(dn.prepMins, 5) + 10); dn.cookTogether = true; }
+  }
   const ev = [{ s: wake, e: wake, kind: 'wake', title: 'Wake up', sub: 'A glass of water and some daylight' }];
-  for (const n of medNotes('wake')) ev.push({ s: wake, e: wake + 1, kind: 'med', title: n.name, sub: n.text });
-  for (const x of sessionTimes(d, sessions)) ev.push({ s: x.start, e: x.end, kind: 'train', title: x.s.title, sub: `${x.s.minutes} min · ${x.s.hard ? 'hard' : 'easy'}`, sess: x.s });
+  for (const nt of medNotes('wake')) ev.push({ s: wake, e: wake + 1, kind: 'med', title: nt.name, sub: nt.text });
+  for (const nt of medNotes('eve')) ev.push({ s: bed - 45, e: bed - 44, kind: 'med', title: nt.name, sub: nt.text });
+  const fixed = d.date ? lifeFixed(d, wake, bed, weekNo) : [];
+  ev.push(...fixed.filter(x => !x.hidden));
+  for (const x of sessionTimes(d, sessions)) {
+    // No free window big enough: it stays at its usual time and says what it clashes with.
+    const clash = fixed.find(b => x.start < b.e && b.s < x.end);
+    ev.push({ s: x.start, e: x.end, kind: 'train', title: x.s.title, sub: `${x.s.minutes} min · ${x.s.hard ? 'hard' : 'easy'}${clash ? ` · clashes with ${clash.title.toLowerCase()}: no free window today` : x.moved && fixed.length ? ' · moved to fit your day' : ''}`, sess: x.s, clash });
+  }
   for (const ml of meals) {
     const t = late(toMin(ml.time)), dur = /^(b|l|d)$/.test(ml.type) ? 25 : 10;
-    if (ml.prepMins >= 5) ev.push({ s: t - Math.ceil(ml.prepMins / 5) * 5, e: t, kind: 'prep', title: `Prepare ${ml.name.replace(/ \(.*/, '').toLowerCase()}`, sub: ml.dish, meal: ml });
-    ev.push({ s: t, e: t + dur, kind: 'meal', title: ml.dish, sub: `${ml.name} · ${ml.kcal} kcal`, meal: ml });
+    if (ml.prepMins >= 5) ev.push({ s: t - Math.ceil(ml.prepMins / 5) * 5, e: t, kind: 'prep', title: `Prepare ${ml.name.replace(/ \(.*/, '').toLowerCase()}${ml.kid?.mode === 'own' ? ' (and the kids’ plate)' : ''}`, sub: ml.dish, meal: ml });
+    ev.push({ s: t, e: t + dur, kind: 'meal', title: ml.dish, sub: `${ml.name}${ml.fam ? ' with the family' : ''} · ${ml.kcal} kcal`, meal: ml });
   }
   ev.push({ s: bed - 30, e: bed, kind: 'wind', title: 'Wind down', sub: 'Screens off, lights low, room cool' });
   ev.push({ s: bed, e: wake + 1440, kind: 'sleep', title: 'Sleep', sub: `${P.sleep} h target` });
+  const work = P.desk && P.workDays.includes(d.idx), ws = toMin(P.workStart), we = toMin(P.workEnd);
+  // Flexible family jobs go in the first free gap of their window (never in work
+  // hours), or anywhere in the day; what still has no room is listed.
+  const unplaced = [];
+  if (famOn) {
+    const busy = ev.filter(x => x.kind !== 'wake' && x.kind !== 'med' && x.kind !== 'sleep').map(x => ({ s: x.s - (x.kind === 'train' ? 10 : 0), e: Math.max(x.e, x.s + 1) + (x.kind === 'train' ? 15 : 0) }));
+    if (work) busy.push({ s: ws, e: we });
+    const flex = famItems(d, wake, bed, weekNo).filter(x => !x.fixed).sort((a, b) => FAM.indexOf(a.o) - FAM.indexOf(b.o));
+    const c = famCtx(d, wake, bed);
+    for (const x of flex) {
+      // Out of its window, a job with the kids still has to be before their bedtime.
+      const lo = x.o.adult ? wake + 30 : Math.max(wake + 15, c.school ? c.home : wake + 30), hi = x.o.adult ? bed - 30 : c.kidBed - (x.o.id === 'ev_prep' ? -60 : 0);
+      const t = firstFree(Math.max(x.at[0], wake + 15), Math.min(x.at[1], bed - 30) + x.mins, x.mins, busy) ?? firstFree(lo, hi, x.mins, busy);
+      if (t == null) { unplaced.push(x); continue; }
+      ev.push({ s: t, e: t + x.mins, kind: x.kind, title: x.title, sub: x.sub, id: 'f:' + x.o.id, fam: x.o });
+      busy.push({ s: t, e: t + x.mins });
+    }
+  }
   // Desk work fills the gaps in working hours with focus blocks and moving breaks.
-  if (P.desk && P.workDays.includes(d.idx)) {
-    const R = RHYTHMS[P.rhythm], ws = toMin(P.workStart), we = toMin(P.workEnd);
-    const busy = ev.filter(x => ['train', 'meal', 'prep'].includes(x.kind)).map(x => [x.s - (x.kind === 'train' ? 10 : 0), x.e + (x.kind === 'train' ? 15 : 0)]).sort((a, b) => a[0] - b[0]);
+  if (work) {
+    const R = RHYTHMS[P.rhythm];
+    const busy = ev.filter(x => ['train', 'meal', 'prep', ...LIFE_KINDS].includes(x.kind)).map(x => [x.s - (x.kind === 'train' ? 10 : 0), x.e + (x.kind === 'train' ? 15 : 0)]).sort((a, b) => a[0] - b[0]);
     const gaps = [];
     let cur = ws;
     for (const [a, b] of busy) { if (b <= cur || a >= we) continue; if (a > cur) gaps.push([cur, Math.min(a, we)]); cur = Math.max(cur, b); }
     if (cur < we) gaps.push([cur, we]);
     const light = sessions.some(s => s.hard);
-    let n = 0, block = 0;
+    let k = 0, block = 0;
     for (const [a, b] of gaps) {
       let t = a;
       while (b - t >= 10) {
@@ -2656,16 +3250,29 @@ function dayTimeline(d, m, sessions) {
         if (b - t - fl > 0 && b - t - fl < Math.min(R.b, 5)) fl = b - t;
         ev.push({ s: t, e: t + fl, kind: 'work', title: P.standDesk ? (block % 2 ? 'Focus, standing' : 'Focus, sitting') : 'Focus block', sub: `${fl} min of work` });
         block++; t += fl;
-        const isLong = R.long && (n + 1) % R.long === 0, bl = Math.min(isLong ? R.lb : R.b, b - t);
+        const isLong = R.long && (k + 1) % R.long === 0, bl = Math.min(isLong ? R.lb : R.b, b - t);
         if (bl < 2) break;
-        const items = deskItems(bl, n, m.inj.avoid, light);
+        const items = deskItems(bl, k, m.inj.avoid, light);
         ev.push({ s: t, e: t + bl, kind: 'break', title: isLong ? 'Long break' : bl <= 2 ? 'Micro-break' : 'Move break', sub: items.map(x => x.name).join(', '), items });
-        n++; t += bl;
+        k++; t += bl;
       }
     }
   }
   ev.sort((a, b) => a.s - b.s || KIND_RANK[a.kind] - KIND_RANK[b.kind]);
-  return { ev, meals, f, wake, bed };
+  return { ev, meals, f, wake, bed, unplaced };
+}
+// Family notes for a session: a family version of easy work, playground training.
+function famSessionNotes(s, d) {
+  if (!P.fam.on || !(P.fam.kids || []).length) return [];
+  const out = [], on = id => famApplies(FAM_BY[id]) && famState(FAM_BY[id]) !== 'off';
+  const easyE = s.blocks.find(b => b.kind === 'E' && !b.hard);
+  const light = !s.blocks.some(b => b.kind === 'S' || b.kind === 'T' || (b.kind === 'E' && b.hard));
+  const day = d || { idx: s.day }, home = !P.fam.school.includes(day.idx) || !P.workDays.includes(day.idx);
+  if (on('ex_stroller') && easyE && ['run', 'walk', 'bike'].includes(easyE.mode)) out.push({ name: 'Family version', text: `Take the little one along: a jogging stroller for easy running or walking, or a trailer on the bike. Keep it conversational; expect to be a little slower.` });
+  else if (on('ex_join') && easyE && home) out.push({ name: 'Family version', text: easyE.mode === 'run' ? 'Run while the kids bike or scoot beside you; easy pace, loops past home.' : easyE.mode === 'bike' ? 'Ride together at their pace for the first part, then finish on your own.' : 'Bring the kids along for the first part, at an easy pace.' });
+  if (on('ex_join') && home && !easyE) out.push({ name: 'Family version', text: 'Kids can join the warm-up: skips, bear crawls, star jumps and races.' });
+  if (on('ex_park') && light) out.push({ name: 'Playground', text: 'This one works at a playground while they play: bars for hangs and rows, a bench for step-ups and split squats, open space for drills.' });
+  return out;
 }
 // What is happening now, and what comes next.
 function nowInTimeline(tl, nowMin) {
@@ -2675,7 +3282,11 @@ function nowInTimeline(tl, nowMin) {
   const next = tl.ev.find(x => x.s > now && x.kind !== 'work') || null;
   return { now, cur, next };
 }
-function dateOf(weekNo, idx) { const x = new Date(M.planStart); x.setDate(x.getDate() + (weekNo - 1) * 7 + idx); return x; }
+// Where a weekday falls in a plan week: 0 for the weekday the plan started on.
+const offOf = (idx, m = M) => (idx - m.startWd + 7) % 7;
+function dateOf(weekNo, idx, m = M) { const x = new Date(m.planStart); x.setDate(x.getDate() + (weekNo - 1) * 7 + offOf(idx, m)); return x; }
+// A plan week's days in the order they happen, from its first day.
+const inOrder = plan => plan.days.slice().sort((a, b) => a.off - b.off);
 
 // IntervalTimer files. Titles stay short (the timer already shows what comes next);
 // what an interval is and how to do it goes in its description text, which the
@@ -2700,13 +3311,14 @@ function dayIntervals(list, until, d, weekNo, subs) {
       const cooks = x.meal.prep.filter(p => p.id && p.mins >= 3);
       cooks.forEach(p => push(`Prep: ${shortName(FOOD[p.id].name)}`, 1, 'repeat', `${p.text}\n\nStart it now; it runs in the background while you get the rest of ${meal.toLowerCase()} ready.`));
       push(`Prep: ${meal.toLowerCase()}`, Math.max(1, len - cooks.length), 'repeat', `${x.meal.dish}.\n\n${x.meal.prep.map((p, k) => `${k + 1}. ${p.text}`).join('\n')}`);
-    } else if (x.kind === 'meal') push(x.meal.name.replace(/ \(.*/, ''), len, 'bell', `${x.meal.dish}: ${x.meal.items.map(foodText).join(', ')}.\n\n${x.meal.kcal} kcal · carbs ${x.meal.c} g · protein ${x.meal.p} g · fat ${x.meal.f} g. ${x.meal.tip || ''}`.trim());
+    } else if (x.kind === 'meal') push(x.meal.name.replace(/ \(.*/, ''), len, 'bell', `${x.meal.dish}: ${x.meal.items.map(foodText).join(', ')}.\n\n${x.meal.kcal} kcal · carbs ${x.meal.c} g · protein ${x.meal.p} g · fat ${x.meal.f} g. ${x.meal.tip || ''}${x.meal.kid ? `\n\nFor the kids: ${x.meal.kid.text}` : ''}`.trim());
     else if (x.kind === 'work') push(x.title, len, 'star', `${x.sub}. One task, notifications off, water within reach.`);
     else if (x.kind === 'break') {
       let used = 0;
       for (const it of x.items) { const mm = Math.min(it.mins, len - used); if (mm <= 0) break; push(it.name.length > 28 ? shortName(it.name).split(':')[0] : it.name, mm, it.kind === 'walk' || it.kind === 'snack' ? 'heart' : it.kind === 'micro' ? 'drop' : 'wave', it.cue); used += mm; }
       if (len - used >= 1) push('Water', len - used, 'drop', 'Drink some water, then back to it.');
-    } else if (x.kind === 'wind') push('Wind down', len, 'moon', 'Screens off, lights low, room cool. No caffeine within 8 hours of bed.');
+    } else if (LIFE_KINDS.has(x.kind)) push(x.title.length > 34 ? x.title.split(/[:,]/)[0] : x.title, Math.max(1, len), { fam: 'star', chore: 'repeat', skill: 'target', active: 'heart', block: 'bell' }[x.kind], x.sub || '');
+    else if (x.kind === 'wind') push('Wind down', len, 'moon', 'Screens off, lights low, room cool. No caffeine within 8 hours of bed.');
     // Fill the space before the next item.
     const end = Math.max(x.e, x.kind === 'wake' ? x.s + Math.min(nextS - x.s, 15) : x.e);
     if (nextS - end >= 1 && x.kind !== 'wind') push('Free time', nextS - end, 'wave', nextS - end >= 45 ? 'Move at least once an hour.' : '');
@@ -2718,7 +3330,7 @@ function dayIntervals(list, until, d, weekNo, subs) {
 function dayRoutines(d, weekNo, tl) {
   const subs = [];
   const out = dayIntervals(tl.ev.filter(x => x.kind !== 'sleep'), tl.bed, d, weekNo, subs);
-  const day = { id: uid(), name: `Day plan · ${DAYS_LONG[d.idx]} W${weekNo}`.slice(0, 60), color: IT_PALETTE[(d.idx + 3) % IT_PALETTE.length], created: Date.now(), cues: IT_START, intervals: out };
+  const day = { id: uid(), name: `Day plan · ${dayTag(d, weekNo)}`.slice(0, 60), color: IT_PALETTE[(d.idx + 3) % IT_PALETTE.length], created: Date.now(), cues: IT_START, intervals: out };
   return { app: 'interval', kind: 'routines', version: 1, exported: new Date().toISOString(), picked: [day.id], routines: [day, ...subs] };
 }
 // Where a day splits: around work hours on a work day, and at the same times as
@@ -2732,7 +3344,7 @@ function dayParts(d, tl) {
 // One day as a folder: three routines (before work, work, after work; or morning,
 // daytime, evening), with each training session as a subroutine beside them.
 function dayFolder(d, weekNo, tl, parent, out) {
-  const f = { id: uid(), name: `${DAYS_LONG[d.idx]} ${shortDate(dateOf(weekNo, d.idx))}`, color: IT_PALETTE[d.idx % IT_PALETTE.length], parent: parent || null };
+  const f = { id: uid(), name: `Day ${d.off + 1}${d.sessions.length ? '' : ' · rest'}`, color: IT_PALETTE[d.idx % IT_PALETTE.length], parent: parent || null };
   out.folders.push(f);
   const { cuts, names } = dayParts(d, tl);
   const list = tl.ev.filter(x => x.kind !== 'sleep');
@@ -2744,16 +3356,16 @@ function dayFolder(d, weekNo, tl, parent, out) {
     const until = k < 2 ? Math.max(cuts[k], ...mine.map(x => x.e)) : tl.bed;
     const intervals = dayIntervals(mine, until, d, weekNo, subs);
     if (!intervals.length) return;
-    out.routines.push({ id: uid(), name: `${k + 1}. ${name} · ${DAYS[d.idx]} W${weekNo}`, color: IT_PALETTE[(d.idx + k + 3) % IT_PALETTE.length], created: Date.now() + out.routines.length, cues: IT_START, folder: f.id, intervals });
+    out.routines.push({ id: uid(), name: `${k + 1}. ${name} · ${dayTag(d, weekNo)}`, color: IT_PALETTE[(d.idx + k + 3) % IT_PALETTE.length], created: Date.now() + out.routines.length, cues: IT_START, folder: f.id, intervals });
   });
   for (const r of subs) out.routines.push({ ...r, folder: f.id, created: Date.now() + out.routines.length });
   return f;
 }
 function weekFolder(weekNo, parent, out) {
   const plan = weekNo === PLAN.wk.no ? PLAN : planWeek(M, weekNo);
-  const f = { id: uid(), name: `Week ${weekNo} · ${weekRange(weekNo)}`, color: plan.wk.deload ? '#FF7A59' : '#4DD9A6', parent: parent || null };
+  const f = { id: uid(), name: `Week ${weekNo}${plan.wk.deload ? ' · unload and tests' : ''}`, color: plan.wk.deload ? '#FF7A59' : '#4DD9A6', parent: parent || null };
   out.folders.push(f);
-  for (const d of plan.days) dayFolder(d, weekNo, dayTimeline(d, M, d.sessions), f.id, out);
+  for (const d of inOrder(plan)) dayFolder(d, weekNo, dayTimeline(d, M, d.sessions), f.id, out);
   return f;
 }
 // A version 2 routines file: folders, each routine naming the folder it sits in.
@@ -2802,6 +3414,187 @@ function dayICS(d, weekNo, tl) {
 }
 
 // =============================================================================
+// The interval clock: run a session, or follow the day, and tick things off
+// =============================================================================
+// A run is plain data, and clockStep(run, event) gives the next run without side
+// effects, so the logic can be checked against a separate model of the same state
+// machine (tests/state-machines.mjs). States: idle → run ⇄ pause → done.
+// Times are millisecond timestamps; an interval with duration 0 waits for Next.
+function clockNew(key, ivs) {
+  return { key, st: 'idle', i: 0, n: ivs.length, durs: ivs.map(x => x.open ? 0 : x.duration * 1000), acc: 0, t0: null, checks: ivs.map(() => false), vi: {} };
+}
+const clockEl = (c, now) => c.acc + (c.t0 != null ? Math.max(0, now - c.t0) : 0);
+function clockStep(c0, e) {
+  const c = { ...c0, durs: c0.durs.slice(), checks: c0.checks.slice(), vi: { ...c0.vi } }, now = e.now;
+  const finish = () => { c.st = 'done'; c.t0 = null; c.acc = 0; c.i = c.n; };
+  const advance = carry => { c.i++; if (c.i >= c.n) return finish(); c.acc = carry; c.t0 = c.st === 'run' ? now : null; };
+  const live = c.st === 'run' || c.st === 'pause';
+  switch (e.t) {
+    case 'start': if (c.st === 'idle') { if (!c.n) finish(); else { c.st = 'run'; c.i = 0; c.acc = 0; c.t0 = now; } } break;
+    case 'restart': c.checks = c.checks.map(() => false); if (!c.n) finish(); else { c.st = 'run'; c.i = 0; c.acc = 0; c.t0 = now; } break;
+    case 'pause': if (c.st === 'run') { c.acc = clockEl(c, now); c.t0 = null; c.st = 'pause'; } break;
+    case 'resume': if (c.st === 'pause') { c.t0 = now; c.st = 'run'; } break;
+    // Timed intervals that have run their length are done and ticked off; the
+    // overshoot carries into the next one so a late tick loses no time.
+    case 'tick': while (c.st === 'run' && c.durs[c.i] > 0 && clockEl(c, now) >= c.durs[c.i]) { const carry = clockEl(c, now) - c.durs[c.i]; c.checks[c.i] = true; advance(carry); } break;
+    // Next ticks off an interval only if it was finished or waits for a tap: skipping
+    // a timed one early leaves it unticked (tick it by hand if you did it).
+    case 'next': if (live) { if (c.durs[c.i] === 0 || clockEl(c, now) >= c.durs[c.i]) c.checks[c.i] = true; advance(0); } break;
+    // Back restarts the interval, or goes to the one before within its first 3 s.
+    case 'back': if (live) { if (clockEl(c, now) < 3000 && c.i > 0) c.i--; c.acc = 0; c.t0 = c.st === 'run' ? now : null; } else if (c.st === 'done' && c.n) { c.st = 'pause'; c.i = c.n - 1; c.acc = 0; c.t0 = null; } break;
+    case 'check': if (e.k >= 0 && e.k < c.n) c.checks[e.k] = !!e.v; break;
+    case 'vary': if (e.k >= 0 && e.k < c.n) { c.vi[e.k] = e.v; c.durs[e.k] = e.dur; } break;
+  }
+  return c;
+}
+
+// ---------- Session runs ----------
+let CLK = null; // { mode, key (session lookup), adj, s, ivs, run, timer, wake }
+function clockIntervals(s, wk) { return sessionToRoutine(s, routineName(s, wk), IT_PALETTE[s.day % IT_PALETTE.length]).intervals; }
+// The chosen version of interval k (an easier one, or for another kit).
+const ivOf = (iv0, v) => v ? { ...iv0, ...iv0.vars[v] } : iv0;
+function clockOpen(mode, key, adj) {
+  const today = dayCtxToday();
+  CLK = { mode, key: key || null, adj: !!adj, timer: null, wake: null };
+  if (mode === 'session') {
+    const s = findSession(key, adj);
+    if (!s) return;
+    CLK.s = s; CLK.wk = +key.split(':')[0];
+    CLK.ivs = clockIntervals(s, CLK.wk);
+    const saved = P.clock && P.clock.key === s.key && P.clock.run && P.clock.run.n === CLK.ivs.length ? P.clock.run : null;
+    CLK.run = saved || clockNew(s.key, CLK.ivs);
+  }
+  CLK.today = today;
+  clockDraw();
+  if (!$('clockDlg').open) $('clockDlg').showModal();
+  clockTimer();
+}
+function dayCtxToday() {
+  const plan = todayPlan(), d = plan.days[M.todayIdx], r = readiness(todayCheckin());
+  const sessions = M.notStarted ? [] : d.sessions.map(s => r ? adjustSession(s, r.level, M) : s);
+  return { plan, d, sessions, tl: dayTimeline(d, M, sessions), r: !!r };
+}
+function clockSave() { if (CLK?.run) { P.clock = { key: CLK.run.key, run: CLK.run }; save(); } }
+function clockDo(ev) {
+  if (!CLK?.run) return;
+  const before = CLK.run, now = Date.now();
+  const after = clockStep(before, { ...ev, now });
+  CLK.run = after;
+  if (after.i !== before.i || after.st !== before.st) {
+    if (after.st === 'done' && before.st !== 'done') { clockSound('done'); markDone(CLK.s.key, 'done'); toast('Session done and ticked off'); }
+    else if (after.st === 'run' && before.st === 'idle') clockSound('start');
+    else if (after.i !== before.i && after.st === 'run') clockSound('next');
+    clockSave(); clockDraw(); renderOutputs();
+  } else if (ev.t !== 'tick') { clockSave(); clockDraw(); }
+  clockWake();
+}
+function clockTimer() {
+  clearInterval(CLK?.timer);
+  if (!CLK) return;
+  CLK.timer = setInterval(() => {
+    if (!CLK || !$('clockDlg').open) return;
+    if (CLK.mode === 'session' && CLK.run?.st === 'run') clockDo({ t: 'tick' });
+    clockFace();
+  }, 250);
+}
+async function clockWake() {
+  const want = CLK && CLK.mode === 'session' && CLK.run?.st === 'run';
+  try {
+    if (want && !CLK.wake && navigator.wakeLock) CLK.wake = await navigator.wakeLock.request('screen');
+    else if (!want && CLK?.wake) { CLK.wake.release(); CLK.wake = null; }
+  } catch (e) { /* not allowed here */ }
+}
+// Short sounds made on the fly: a water drop to start, a chime between intervals,
+// three rising notes at the end.
+let AC = null;
+function clockSound(kind) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, note = (f0, f1, at, len, vol = 0.25) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + len);
+      g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len);
+      o.connect(g).connect(AC.destination); o.start(t + at); o.stop(t + at + len + 0.02);
+    };
+    if (kind === 'start') note(1200, 300, 0, 0.18);
+    else if (kind === 'next') { note(880, 880, 0, 0.12); note(1320, 1320, 0.14, 0.16); }
+    else { note(660, 660, 0, 0.14); note(880, 880, 0.16, 0.14); note(1320, 1320, 0.32, 0.3); }
+  } catch (e) { /* no audio */ }
+  if (navigator.vibrate) navigator.vibrate(kind === 'done' ? [120, 60, 120] : 80);
+}
+const RING_R = 88, RING_C = 2 * Math.PI * RING_R;
+function ringHTML() {
+  return `<svg class="clk-ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="${RING_R}"/><circle class="fill" id="clkArc" cx="100" cy="100" r="${RING_R}" stroke-dasharray="${RING_C.toFixed(1)}" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg>`;
+}
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return fmtTime(s); };
+// Redraw only what moves each tick: the ring, the time and the progress line.
+function clockFace() {
+  if (!CLK) return;
+  const now = Date.now();
+  if (CLK.mode === 'session') {
+    const c = CLK.run, dur = c.durs[c.i] || 0, el = clockEl(c, now);
+    const frac = c.st === 'done' ? 1 : dur ? Math.min(1, el / dur) : 0;
+    const arc = $('clkArc'); if (arc) arc.setAttribute('stroke-dashoffset', (RING_C * frac).toFixed(1));
+    const tm = $('clkTime'); if (tm) tm.textContent = c.st === 'done' ? 'Done' : c.st === 'idle' ? mmss(dur) || 'Tap' : dur ? mmss(dur - el) : `+${mmss(el)}`;
+    const left = c.durs.slice(c.i + 1).reduce((a, x) => a + x, 0) + Math.max(0, dur - el);
+    const pr = $('clkLeft'); if (pr) pr.textContent = c.st === 'done' ? `${c.checks.filter(Boolean).length} of ${c.n} ticked` : `${Math.min(c.i + 1, c.n)} of ${c.n} · about ${Math.round(left / 60000)} min left`;
+  } else {
+    const nowMin = new Date().getHours() * 60 + new Date().getMinutes() + new Date().getSeconds() / 60, nw = nowInTimeline(CLK.today.tl, nowMin);
+    const cur = nw.cur, frac = cur && cur.e > cur.s ? clamp((nw.now - cur.s) / (cur.e - cur.s), 0, 1) : 0;
+    const arc = $('clkArc'); if (arc) arc.setAttribute('stroke-dashoffset', (RING_C * frac).toFixed(1));
+    const tm = $('clkTime'); if (tm) tm.textContent = cur && cur.e > cur.s + 1 ? `${Math.max(0, Math.ceil(cur.e - nw.now))} min` : new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    if (CLK.curEv !== cur) { CLK.curEv = cur; clockDraw(); }
+  }
+}
+const tickKey = x => `${x.kind}:${x.s}`;
+const TICKABLE = new Set(['train', 'prep', 'meal', 'fam', 'chore', 'skill', 'active', 'break', 'med', 'wind']);
+function dayTicked(x, date) { return x.kind === 'train' ? doneOf(x.sess) === 'done' : !!P.ticks[date]?.[tickKey(x)]; }
+function clockDraw() {
+  if (!CLK) return;
+  const tabs = `<div class="seg" role="tablist">${[['session', 'Session'], ['day', 'Day']].map(([k, t]) => `<button type="button" data-clkmode="${k}" class="${CLK.mode === k ? 'on' : ''}"${k === 'session' && !CLK.s && !CLK.today.sessions.length ? ' disabled' : ''}>${t}</button>`).join('')}</div>`;
+  let body = '';
+  if (CLK.mode === 'session' && CLK.s) {
+    const c = CLK.run, k = Math.min(c.i, c.n - 1), cur = CLK.ivs[k] ? ivOf(CLK.ivs[k], c.vi[k]) : null;
+    const vars = CLK.ivs[k]?.vars ? CLK.ivs[k].vars.map((v, j) => [j, j === 0 ? 'As planned' : (ivOf(CLK.ivs[k], j).text || '').startsWith('Easier') ? 'Easier' : (ivOf(CLK.ivs[k], j).text || '').split(' kit.')[0] + ' kit']) : [];
+    const ctl = c.st === 'idle' ? `<button class="btn pri big" data-act="clkStart">▶ Start</button>`
+      : c.st === 'done' ? `<button class="btn" data-act="clkBack">◀ Back</button><button class="btn pri" data-act="clkRestart">Run again</button>`
+        : `<button class="btn" data-act="clkBack" aria-label="Back">◀</button><button class="btn pri big" data-act="${c.st === 'run' ? 'clkPause' : 'clkResume'}">${c.st === 'run' ? '❚❚ Pause' : '▶ Resume'}</button><button class="btn" data-act="clkNext" aria-label="Next">${c.durs[c.i] === 0 ? 'Done ▶' : '▶▶'}</button>`;
+    body = `<div class="clk-main"><div class="clk-face">${ringHTML()}<div class="clk-mid"><b id="clkTime"></b><span id="clkLeft" class="small muted"></span></div></div>
+        <div class="clk-now"><div class="eyebrow">${c.st === 'done' ? 'Finished' : c.st === 'idle' ? 'First up' : c.st === 'pause' ? 'Paused' : 'Now'}</div><h3>${esc(c.st === 'done' ? CLK.s.title : cur?.title || '')}</h3>
+          ${vars.length && c.st !== 'done' ? `<div class="pills">${vars.map(([j, t]) => `<button data-clkvar="${j}" class="${(c.vi[k] || 0) === j ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
+          <p class="clk-text">${esc(c.st === 'done' ? 'Every interval you finished is ticked. Tick any you did but skipped past.' : cur?.text || '').replace(/\n/g, '<br>')}</p>
+          ${c.i + 1 < c.n && c.st !== 'done' ? `<p class="small muted">Next: ${esc(ivOf(CLK.ivs[c.i + 1], c.vi[c.i + 1]).title)}</p>` : ''}
+          <div class="clk-ctl">${ctl}</div>
+          <label class="row small"><input type="checkbox" data-done="${CLK.s.key}"${doneOf(CLK.s) === 'done' ? ' checked' : ''}> Whole session done</label></div></div>
+      <ol class="clk-list">${CLK.ivs.map((x, j) => { const v = ivOf(x, c.vi[j]); return `<li class="${j === c.i && c.st !== 'done' ? 'on' : ''}"><label><input type="checkbox" data-clkchk="${j}"${c.checks[j] ? ' checked' : ''}><span>${esc(v.title)}</span><small>${c.durs[j] ? fmtTime(c.durs[j] / 1000) : 'tap'}</small></label></li>`; }).join('')}</ol>`;
+  } else {
+    CLK.mode = 'day';
+    const { tl, d } = CLK.today, nowMin = new Date().getHours() * 60 + new Date().getMinutes(), nw = nowInTimeline(tl, nowMin), cur = nw.cur;
+    const list = tl.ev.filter(x => TICKABLE.has(x.kind));
+    const done = list.filter(x => dayTicked(x, d.date)).length;
+    body = `<div class="clk-main"><div class="clk-face">${ringHTML()}<div class="clk-mid"><b id="clkTime"></b><span class="small muted">${done} of ${list.length} ticked today</span></div></div>
+        <div class="clk-now"><div class="eyebrow">Now</div><h3>${esc(cur ? (cur.kind === 'meal' ? cur.meal.name.replace(/ \(.*/, '') + ': ' + cur.title : cur.title) : 'Free time')}</h3>
+          <p class="clk-text">${esc(cur ? (cur.kind === 'meal' ? cur.meal.items.map(foodText).join(', ') : cur.sub || '') : '')}</p>
+          ${nw.next ? `<p class="small muted">Next at ${hm(nw.next.s)}: ${esc(nw.next.kind === 'meal' ? nw.next.meal.name.replace(/ \(.*/, '') : nw.next.title)}</p>` : ''}
+          ${cur?.kind === 'train' ? `<div class="clk-ctl"><button class="btn pri big" data-act="clkSession" data-key="${M.todayWeek}:${cur.sess.day}:${cur.sess.slot}">▶ Run this session</button></div>` : ''}
+          <p class="small muted">The day runs on the clock: no need to start anything. Tick things off as you go; training ticks itself when you finish its run.</p></div></div>
+      <ol class="clk-list">${list.map(x => `<li class="${x === cur ? 'on' : ''}"><label><input type="checkbox" data-daytick="${tickKey(x)}"${dayTicked(x, d.date) ? ' checked' : ''}${x.kind === 'train' ? ` data-done="${x.sess.key}"` : ''}><span><time>${hm(x.s)}</time> ${esc(x.kind === 'meal' ? x.meal.name.replace(/ \(.*/, '') + ': ' + x.title : x.title)}</span><small><i class="kb k-${x.kind}"></i></small></label>${x.kind === 'train' ? `<button class="btn sm" data-act="clkSession" data-key="${M.todayWeek}:${x.sess.day}:${x.sess.slot}">▶</button>` : ''}</li>`).join('')}</ol>`;
+  }
+  $('clkBody').innerHTML = `<div class="clk-head">${tabs}<h2 id="clkTitle">${esc(CLK.mode === 'session' ? CLK.s.title : 'Today')}</h2><button class="btn sm" data-act="clockClose">Close</button></div>${body}`;
+  clockFace();
+  $('clkBody').querySelector('.clk-list li.on')?.scrollIntoView({ block: 'nearest' });
+}
+function clockClose() {
+  if (CLK?.run?.st === 'run') clockDo({ t: 'pause' });
+  clearInterval(CLK?.timer);
+  if (CLK?.wake) { try { CLK.wake.release(); } catch (e) { /* gone */ } }
+  CLK = null;
+  if ($('clockDlg').open) $('clockDlg').close();
+  renderOutputs();
+}
+const doneBox = s => s.key ? `<label class="donebox"><input type="checkbox" data-done="${s.key}"${doneOf(s) === 'done' ? ' checked' : ''}> Done</label>` : '';
+
+// =============================================================================
 // IntervalTimer export
 // =============================================================================
 const ICON_OF = { W: 'flame', C: 'wave', S: 'dumbbell', P: 'up', R: 'wave', X: 'target', T: 'star' };
@@ -2844,17 +3637,19 @@ function sessionToRoutine(sess, label, color) {
       for (let s = 1; s <= d.sets; s++) {
         const extra = d.hold ? {} : { open: true };
         const one = iv(`${name} ${s}/${d.sets}`, d.hold ? d.work : Math.max(20, d.work), d.hold ? 'target' : ICON_OF[b.kind], { ...extra, text: how(itemName(it), ex.cue, s) });
-        if (it.easier && EX[it.easier]) {
-          one.vars = [null, { ...iv(`${shortName(EX[it.easier].name)} ${s}/${d.sets}`, one.duration, ICON_OF[b.kind], { text: `Easier version. ${how(EX[it.easier].name, EX[it.easier].cue, s)}` }), open: true }];
-          delete one.vars[1].id; delete one.vars[1].hold;
-          one.vi = 0;
-        }
+        // Other versions ride along as variants: the easier one, and the same movement
+        // for each other kit, to pick on the day.
+        const others = [];
+        if (it.easier && EX[it.easier]) others.push({ ...iv(`${shortName(EX[it.easier].name)} ${s}/${d.sets}`, one.duration, ICON_OF[b.kind], { text: `Easier version. ${how(EX[it.easier].name, EX[it.easier].cue, s)}` }), open: true });
+        for (const a of it.alts || []) if (EX[a.ex]) others.push({ ...iv(`${shortName(EX[a.ex].name)} ${s}/${d.sets}`, one.duration, ICON_OF[b.kind], { text: `${a.kit} kit. ${how(EX[a.ex].name, EX[a.ex].cue, s)}` }), open: true });
+        if (others.length) { others.forEach(v => { delete v.id; delete v.hold; }); one.vars = [null, ...others]; one.vi = 0; }
         intervals.push(one);
         if (!(lastItem && s === d.sets) && d.rest) intervals.push(iv('Rest', d.rest, 'moon'));
       }
     });
   }
-  return { id: uid(), name: label.slice(0, 60), color, created: Date.now(), cues: IT_START, intervals };
+  // fpp.key lets IntervalTimer tell this app when the routine has been run.
+  return { id: uid(), name: label.slice(0, 60), color, created: Date.now(), cues: IT_START, intervals, ...(sess.key ? { fpp: { key: sess.key } } : {}) };
 }
 function routinesFile(list) {
   return { app: 'interval', kind: 'routines', version: 1, exported: new Date().toISOString(), picked: list.map(r => r.id), routines: list };
@@ -2989,6 +3784,7 @@ function itemHTML(it, b) {
   if (it.easier) extra.push(`Easier: ${esc(EX[it.easier].name)}`);
   if (it.harder) extra.push(`Harder: ${esc(EX[it.harder].name)}`);
   if (it.swapped) extra.push('Swapped to suit your equipment or injuries');
+  if (it.alts?.length) extra.push(it.alts.map(a => `${esc(a.kit)} kit: ${esc(EX[a.ex].name)}`).join(' · '));
   if (it.fill) extra.push(`Added so ${esc(it.fill.toLowerCase())} get work this week`);
   if (it.region) extra.push(`${esc(it.region)}, ${it.status === 'weak' ? 'prehab' : 'phase ' + it.phase}`);
   if (it.d?.note) extra.push(esc(it.d.note));
@@ -3009,8 +3805,8 @@ function sessionCard(s, weekNo, opts = {}) {
   return `<div class="card sesscard">
     <div class="sess-head"><div class="eyebrow">${esc(opts.eyebrow || '')}</div><h2>${esc(s.title)}</h2>
       <div class="row"><span class="chip">${s.minutes} min</span>${s.hard ? '<span class="chip S">hard</span>' : '<span class="chip good">easy</span>'}${opts.status || ''}</div></div>
-    <div class="sess-body">${medHTML(sessionMedNotes(s))}${s.blocks.map((b, i) => blockHTML(b, 'b' + key.replace(/\W/g, ''), i === openIdx)).join('')}</div>
-    <div class="sess-foot"><button class="btn sm" data-act="exportOne" data-key="${key}"${opts.adjusted ? ' data-adjusted="1"' : ''}>Send to IntervalTimer</button>${xallBtn()}<span class="small muted">Tap a part to open it, and an exercise for how to do it.</span></div></div>`;
+    <div class="sess-body">${s.kit ? `<div class="medn"><b>${esc(s.kit)} kit:</b> exercises picked for the equipment there.</div>` : ''}${s.movedFrom ? `<div class="medn"><b>Moved</b> from ${esc(shortDate(parseDate(s.movedFrom)))}.</div>` : ''}${medHTML(famSessionNotes(s))}${medHTML(sessionMedNotes(s))}${s.blocks.map((b, i) => blockHTML(b, 'b' + key.replace(/\W/g, ''), i === openIdx)).join('')}</div>
+    <div class="sess-foot"><button class="btn sm pri" data-act="clockGo" data-key="${key}"${opts.adjusted ? ' data-adjusted="1"' : ''}>▶ Start</button>${doneBox(s)}<button class="btn sm" data-act="exportOne" data-key="${key}"${opts.adjusted ? ' data-adjusted="1"' : ''}>Send to IntervalTimer</button><button class="btn sm" data-act="exportFile" data-key="${key}"${opts.adjusted ? ' data-adjusted="1"' : ''} title="Download a routines file instead">File</button>${xallBtn()}<span class="small muted">Tap a part to open it, and an exercise for how to do it.</span></div></div>`;
 }
 // Opens every collapsible part in the nearest card (or tab), or closes them all.
 const xallBtn = (label = 'Expand all') => `<button class="btn sm" data-act="xall">${label}</button>`;
@@ -3021,7 +3817,10 @@ function findSession(key, adjusted) {
   if (s && adjusted) { const r = readiness(todayCheckin()); if (r) s = adjustSession(s, r.level, M); }
   return s;
 }
-function routineName(s, weekNo) { return `${DAYS[s.day]}${s.slot ? ' ' + s.slot : ''} W${weekNo} · ${s.title}`; }
+// Routine names say where a session sits in the plan (week 2, session 3), not a weekday
+// or date, so a routine still fits when the plan starts on another day or shifts.
+function routineName(s, weekNo) { return `W${weekNo} S${s.no || 1}${s.slot ? ' ' + s.slot : ''} · ${s.title}`; }
+const dayTag = (d, weekNo) => `W${weekNo} D${d.off + 1}`;
 
 // ---------- Today ----------
 function renderToday() {
@@ -3044,14 +3843,14 @@ function renderToday() {
     const p1 = planWeek(m, 1), sd = parseDate(P.planStart);
     main = `<div class="card sesscard"><div class="sess-head"><div class="eyebrow">${esc(date)}</div><h2>Your plan starts ${esc(sd.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }))}</h2><div class="row"><span class="chip">in ${plural(m.startsIn, 'day')}</span><button class="btn sm" data-act="startNow">Start this week instead</button></div></div>
       <div class="sess-body" style="padding:10px 14px"><p>Until then, keep moving easily: walks, an easy 20–30 minute session or two, and the desk breaks on the Day tab. Week 1 looks like this:</p>
-      <table>${p1.days.map(d2 => `<tr><td><b>${DAYS[d2.idx]}</b></td><td>${d2.sessions.length ? esc(d2.sessions.map(x => x.title).join(' and ')) : '<span class="muted">Rest</span>'}</td><td class="n">${d2.sessions.reduce((a, x) => a + x.minutes, 0) || ''}</td></tr>`).join('')}</table></div></div>`;
+      <table>${inOrder(p1).map(d2 => `<tr><td><b>${DAYS[d2.idx]}</b></td><td>${d2.sessions.length ? esc(d2.sessions.map(x => x.title).join(' and ')) : '<span class="muted">Rest</span>'}</td><td class="n">${d2.sessions.reduce((a, x) => a + x.minutes, 0) || ''}</td></tr>`).join('')}</table></div></div>`;
   } else if (sessions.length) {
     const i = Math.min(VIEW.sess, sessions.length - 1), s = sessions[i];
     const status = lv === 'warn' ? '<span class="chip warn">made lighter</span>' : lv === 'bad' ? '<span class="chip bad">recovery instead</span>' : '';
     main = (sessions.length > 1 ? pills('sess', sessions.map((x, j) => [j, x.slot || `Session ${j + 1}`]), i) : '') + sessionCard(s, m.todayWeek, { adjusted: !!r, eyebrow: `${date} · week ${m.todayWeek}`, status });
   } else {
     let nxt = null;
-    for (let k = 1; k <= 7 && !nxt; k++) { const idx = m.todayIdx + k; const p2 = idx > 6 ? planWeek(m, m.todayWeek + 1) : plan; const d2 = p2.days[idx % 7]; if (d2.sessions.length) nxt = d2; }
+    for (let k = 1; k <= 7 && !nxt; k++) { const o = offOf(m.todayIdx) + k; const p2 = o > 6 ? planWeek(m, m.todayWeek + 1) : plan; const d2 = inOrder(p2)[o % 7]; if (d2.sessions.length) nxt = d2; }
     main = `<div class="card sesscard"><div class="sess-head"><div class="eyebrow">${esc(date)} · week ${m.todayWeek}</div><h2>Rest day</h2><div class="row"><span class="chip good">recover</span></div></div>
       <div class="sess-body" style="padding:12px 14px"><p>No training today. A walk and ten minutes of mobility are fine. Eat to your targets and get your sleep.</p>
       ${nxt ? `<p class="muted">Next up, ${DAYS_LONG[nxt.idx]}: <b>${esc(nxt.sessions.map(s => s.title).join(' and '))}</b> (${nxt.sessions.reduce((a, s) => a + s.minutes, 0)} min).</p>` : ''}</div></div>`;
@@ -3060,14 +3859,15 @@ function renderToday() {
     <div class="ready"><span class="q">Today I feel</span>
       ${[['good', 'Ready'], ['warn', 'So-so'], ['bad', 'Rough']].map(([k, t]) => `<button class="lv ${k} ${lv === k ? 'on' : ''}" data-act="quick" data-lv="${k}">${t}</button>`).join('')}
       <button class="btn sm" data-act="ciOpen" title="Log sleep, soreness, energy, stress and resting heart rate">✎ ${ci && !ci.quick ? 'Edit check-in data' : 'Enter check-in data'}</button>
+      <button class="btn sm" data-act="runDay" title="Follow today on a clock and tick things off">⏱ Day clock</button>
       ${r && r.reasons.length ? `<span class="small muted">${esc(r.reasons.join(', '))}</span>` : ''}</div>
     ${nowbar}
-    <div class="sesswrap">${main}</div>
+    <div class="sesswrap">${m.notStarted ? '' : missedCard(m) + kitBar(day)}${main}</div>
     <div class="tiles">
       <button class="tile" data-go="fuel:today"><span class="t">Fuel today</span><b>${f.kcal} kcal</b><span class="s">C ${f.C} · P ${f.Pr} · F ${f.F} g</span><span class="s">Next: ${next.time} ${esc(next.name)}</span></button>
       <button class="tile" data-go="recover:sleep"><span class="t">Sleep</span><b>${hm(bed)}</b><span class="s">lights out · ${P.sleep} h target</span><span class="s">Wind down from ${hm(bed - 30)}</span></button>
       <button class="tile" data-go="paths:rail"><span class="t">Stages</span><b>${['E', 'S', 'P', 'R'].map(q => `<span class="q-${q}">${q}${m.stage[q]}</span>`).join(' ')}</b><span class="s">${toGate ? `Gate tests in ${plural(toGate, 'week')}` : 'Gate tests this week'}</span><span class="s">${m.inj.list.length ? plural(m.inj.list.length, 'rehab path') + ' active' : 'Endurance, Strength, Power, Resilience'}</span></button>
-      <button class="tile" data-go="week:day"><span class="t">Week ${wk.no}</span><b>${wk.deload ? 'Unload' : ['Build', 'Build more', 'Peak'][wk.w - 1]}</b><span class="dots">${plan.days.map((d, i) => `<i class="${i === m.todayIdx ? 'now' : ''}" style="background:${dayColor(d)}"></i>`).join('')}</span><span class="s">${m.notStarted ? `Plan starts in ${plural(m.startsIn, 'day')}` : `${hours} h · block ${wk.block}, week ${wk.w} of 4`}</span></button>
+      <button class="tile" data-go="week:day"><span class="t">Week ${wk.no}</span><b>${wk.deload ? 'Unload' : ['Build', 'Build more', 'Peak'][wk.w - 1]}</b><span class="dots">${inOrder(plan).map(d => `<i class="${d.idx === m.todayIdx ? 'now' : ''}" style="background:${dayColor(d)}"></i>`).join('')}</span><span class="s">${m.notStarted ? `Plan starts in ${plural(m.startsIn, 'day')}` : `${hours} h · block ${wk.block}, week ${wk.w} of 4`}</span></button>
     </div></div>`;
 }
 function openCheckin() {
@@ -3092,8 +3892,9 @@ function dayCtx() {
 }
 function evBody(x) {
   if (x.kind === 'train') return `<ul>${x.sess.blocks.map(b => `<li><b>${esc(b.title)}</b>${b.minutes ? ` · ${b.minutes} min` : ''}${b.items ? `<br><span class="muted">${esc(b.items.map(it => `${itemName(it)} ${it.test ? '' : b.kind === 'X' ? it.dose : doseText(it.d)}`).join(' · '))}</span>` : b.summary ? `<br><span class="muted">${esc(b.summary)}</span>` : ''}</li>`).join('')}</ul>${medHTML(sessionMedNotes(x.sess))}<button class="btn sm" data-go="week:day">Open the session</button>`;
-  if (x.kind === 'meal') return `<ul>${x.meal.items.map(it => `<li>${esc(foodText(it))}${medFlagged(it.id) ? ' <span class="flag-med">⚠</span>' : ''}</li>`).join('')}</ul><div class="muted">${x.meal.kcal} kcal · carbs ${x.meal.c} g · protein ${x.meal.p} g · fat ${x.meal.f} g. ${esc(x.meal.tip)}</div>${x.meal.prepMins < 5 ? `<div class="muted">${x.meal.prep.map(p => esc(p.text)).join(' ')}</div>` : ''}${medHTML(medFoodNotes(x.meal.items.map(it => it.id)))}`;
+  if (x.kind === 'meal') return `<ul>${x.meal.items.map(it => `<li>${esc(foodText(it))}${medFlagged(it.id) ? ' <span class="flag-med">⚠</span>' : ''}</li>`).join('')}</ul><div class="muted">${x.meal.kcal} kcal · carbs ${x.meal.c} g · protein ${x.meal.p} g · fat ${x.meal.f} g. ${esc(x.meal.tip)}</div>${x.meal.prepMins < 5 ? `<div class="muted">${x.meal.prep.map(p => esc(p.text)).join(' ')}</div>` : ''}${x.meal.kid ? `<div class="kidn"><b>For the kids:</b> ${esc(x.meal.kid.text)}</div>` : ''}${medHTML(medFoodNotes(x.meal.items.map(it => it.id)))}`;
   if (x.kind === 'prep') return `<ol>${x.meal.prep.map(p => `<li>${esc(p.text)}</li>`).join('')}</ol>`;
+  if (LIFE_KINDS.has(x.kind)) return `<p class="muted">${esc(x.sub || '')}</p>${x.fam ? `<button class="btn sm" data-go="setup:family">Change family jobs</button>` : `<button class="btn sm" data-go="setup:blocks">Edit time blocks</button>`}`;
   if (x.kind === 'break') return `<ul>${x.items.map(it => `<li><b>${esc(it.name)}</b> · ${it.mins} min<br><span class="muted">${esc(it.cue)}</span></li>`).join('')}</ul>`;
   if (x.kind === 'work') return `<p class="muted">Heads down. One task, notifications off.${P.standDesk ? ' Alternate sitting and standing each block.' : ''} Water within reach.</p>`;
   if (x.kind === 'wake') return '<p class="muted">Same wake time every day, even after a short night. Daylight in the first hour sets your body clock.</p>';
@@ -3120,11 +3921,12 @@ function renderDay() {
         const dur = x.e - x.s > 1 ? `${x.e - x.s >= 90 ? Math.round((x.e - x.s) / 6) / 10 + ' h' : x.e - x.s + ' min'}` : '';
         return `<details class="ev ${cls}"${cls === 'now' ? ' open' : ''}><summary><time>${hm(x.s)}</time><i class="kb k-${x.kind}"></i><span class="tt">${esc(x.kind === 'meal' ? `${x.meal.name.replace(/ \(.*/, '')}: ${x.title}` : x.title)}<small>${esc(x.kind === 'meal' ? `${x.meal.kcal} kcal` : x.sub || '')}</small></span><span class="du">${dur}</span></summary><div class="eb">${evBody(x)}</div></details>`;
       }).join('')}</div>
+      ${tl.unplaced?.length ? `<p class="note warn small" style="margin:8px 0 0"><b>No room today:</b> ${esc(tl.unplaced.map(x => x.title).join(', '))}. Share ${tl.unplaced.length > 1 ? 'them' : 'it'} with a partner, shorten ${tl.unplaced.length > 1 ? 'them' : 'it'}, or give ${tl.unplaced.length > 1 ? 'them' : 'it'} a start time under <button class="btn sm" data-go="setup:family">Family</button>.</p>` : ''}
       <p class="small muted" style="margin:8px 0 0">Built from your wake time, sleep target, session time, meal plan${P.desk ? ', work hours and break rhythm' : ''}. Change them under Setup → <button class="btn sm" data-go="setup:schedule">Schedule</button> and <button class="btn sm" data-go="setup:desk">Desk routine</button>.</p></div>`;
   } else {
     const n = tl.ev.filter(x => x.kind !== 'sleep').length;
     h = `<div class="card">${head}<h3>Take the whole day with you</h3>
-      <p class="small">Everything for ${DAYS_LONG[d.idx]}: wake-up, training, meal prep and meals, focus blocks and breaks, and wind-down (${plural(n, 'item')}).</p>
+      <p class="small">Everything for ${DAYS_LONG[d.idx]}: wake-up, training, meal prep and meals, ${P.fam.on ? 'family jobs, ' : ''}focus blocks and breaks, and wind-down (${plural(n, 'item')}). For today you may not need any of it: <button class="btn sm" data-act="runDay">⏱ Day clock</button> follows the day here and lets you tick things off.</p>${asFileBox()}
       <div class="exp-list">
         <div class="xrow"><button class="btn sm pri" data-act="dayFolderIT">Send to IntervalTimer as a folder</button><small>A folder for ${DAYS_LONG[d.idx]} with three routines, ${dayParts(d, tl).work ? 'before work, work and after work' : 'morning, daytime and evening'}, so you can start whichever part you are in. Training sessions sit beside them as their own routines and run inside the part they fall in.</small></div>
         <div class="xrow"><button class="btn sm" data-act="dayIT">Send as one routine</button><small>One long routine that runs from waking to bedtime, with each break's exercises and each prep step as its own interval. The training session comes along as a subroutine. In <a href="https://sonusario.github.io/IntervalTimer/" target="_blank" rel="noopener">IntervalTimer</a>: Settings → Import routines.</small></div>
@@ -3138,7 +3940,7 @@ function renderDay() {
 
 // ---------- Week ----------
 function dayBar(plan) {
-  return `<div class="daybar">${plan.days.map(d => `<button data-day="${d.idx}" class="${d.idx === VIEW.day ? 'on' : ''} ${plan.wk.no === M.todayWeek && d.idx === M.todayIdx ? 'now' : ''}"><b>${DAYS[d.idx]}</b><i style="background:${dayColor(d)}"></i><span class="muted">${d.sessions.reduce((a, s) => a + s.minutes, 0) || 'rest'}</span></button>`).join('')}</div>`;
+  return `<div class="daybar">${inOrder(plan).map(d => `<button data-day="${d.idx}" class="${d.idx === VIEW.day ? 'on' : ''} ${plan.wk.no === M.todayWeek && d.idx === M.todayIdx ? 'now' : ''}"><b>${DAYS[d.idx]}</b><i style="background:${dayColor(d)}"></i><span class="muted">${d.sessions.length && d.sessions.every(s => doneOf(s) === 'done') ? '<span class="ok">✓</span> ' : ''}${d.sessions.reduce((a, s) => a + s.minutes, 0) || 'rest'}</span></button>`).join('')}</div>`;
 }
 const shortDate = x => x.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 // The progression export starts at the first week of the block you are in.
@@ -3167,9 +3969,10 @@ function renderWeek() {
         <div class="kpi"><b>${Math.round(total / 6) / 10} h</b><span>planned</span></div>
         <div class="kpi"><b>${plan.days.filter(d => d.sessions.some(s => s.hard)).length}</b><span>hard days</span></div>
         <div class="kpi"><b>${plan.days.filter(d => !d.sessions.length).length}</b><span>rest days</span></div>
-        <div class="kpi"><b>${easy + hard ? Math.round(easy / (easy + hard) * 100) : 0}%</b><span>endurance time easy</span></div></div>
+        <div class="kpi"><b>${easy + hard ? Math.round(easy / (easy + hard) * 100) : 0}%</b><span>endurance time easy</span></div>
+        ${P.trackFrom ? (() => { const all = plan.days.flatMap(d => d.sessions); return `<div class="kpi"><b>${all.filter(x => doneOf(x) === 'done').length} of ${all.length}</b><span>sessions done</span></div>`; })() : ''}</div>
       <div class="card"><table><tr><th>Day</th><th>Session</th><th class="n">Time</th><th></th><th>Swap with</th></tr>
-      ${plan.days.map(d => `<tr><td><b>${DAYS[d.idx]}</b></td><td>${d.sessions.length ? d.sessions.map(s => esc((s.slot ? s.slot + ': ' : '') + s.title)).join('<br>') : '<span class="muted">Rest</span>'}</td>
+      ${inOrder(plan).map(d => `<tr><td><b>${DAYS[d.idx]}</b></td><td>${d.sessions.length ? d.sessions.map(s => esc((s.slot ? s.slot + ': ' : '') + s.title)).join('<br>') : '<span class="muted">Rest</span>'}</td>
         <td class="n">${d.sessions.reduce((a, s) => a + s.minutes, 0) || ''}</td><td>${d.sessions.some(s => s.hard) ? '<span class="chip S">hard</span>' : d.sessions.length ? '<span class="chip good">easy</span>' : ''}</td>
         <td><select data-swap="${d.idx}" style="width:auto" aria-label="Swap ${DAYS[d.idx]} with"><option value="">…</option>${DAYS.map((x, i) => i === d.idx ? '' : `<option value="${i}">${x}</option>`).join('')}</select></td></tr>`).join('')}</table>
       <p class="small muted" style="margin:8px 0 0">${wk.deload ? 'Volume drops by about a third so you arrive fresh for the gate tests, which stand in for competitions.' : 'Load rises a little each week of the block. To move a session, swap two days. To drop a day, untick it in Setup and the week rebuilds.'} <button class="btn sm" data-act="print">Print</button></p></div>`;
@@ -3180,16 +3983,16 @@ function renderWeek() {
   } else {
     if (VIEW.exportWeek == null) VIEW.exportWeek = wk.no;
     const ep = VIEW.exportWeek === wk.no ? plan : planWeek(m, VIEW.exportWeek);
-    const list = ep.days.flatMap(d => d.sessions.map(s => ({ s, key: `${ep.wk.no}:${s.day}:${s.slot}` })));
+    const list = inOrder(ep).flatMap(d => d.sessions.map(s => ({ s, key: `${ep.wk.no}:${s.day}:${s.slot}` })));
     h = `<div class="card"><h3>Export to IntervalTimer</h3>
-      <p class="small">Each session becomes a routine: timed steps for warm-ups, intervals and rests, and "tap when done" steps for sets of reps. Download the file, then in <a href="https://sonusario.github.io/IntervalTimer/" target="_blank" rel="noopener">IntervalTimer</a> choose <b>Settings → Import routines</b>. Nothing there is replaced.</p>
+      <p class="small">Each session becomes a routine: timed steps for warm-ups, intervals and rests, and "tap when done" steps for sets of reps. They go straight to <a href="https://sonusario.github.io/IntervalTimer/" target="_blank" rel="noopener">IntervalTimer</a> (build 5.17 or later), which opens and offers to import them; nothing there is replaced. When you finish one there, the session is ticked off here. Or run them right here with ▶ Start on any session: the clock ticks off each interval as you go.</p>
       <div class="row" style="margin:6px 0"><button class="btn sm" data-act="expPrev">◀</button><b>Week ${ep.wk.no}</b><button class="btn sm" data-act="expNext">▶</button><button class="btn sm" data-act="expAll">All</button><button class="btn sm" data-act="expNone">None</button>
-        <button class="btn sm pri" data-act="expGo"${list.some(x => VIEW.picked.has(x.key)) ? '' : ' disabled'}>Download routines file</button></div>
+        <button class="btn sm pri" data-act="expGo"${list.some(x => VIEW.picked.has(x.key)) ? '' : ' disabled'}>Send to IntervalTimer</button></div>${asFileBox()}
       <div class="exp-list">${list.map(({ s, key }) => `<label><input type="checkbox" data-pick="${key}"${VIEW.picked.has(key) ? ' checked' : ''}><span>${DAYS_LONG[s.day]}${s.slot ? ' ' + s.slot : ''}: ${esc(s.title)}<small>${s.minutes} min</small></span></label>`).join('') || '<p class="muted">No sessions this week.</p>'}</div></div>
       <div class="card"><h3>Whole days, weeks or the progression</h3>
       <p class="small">Each day goes in as a folder of three routines (before work, work and after work on work days; morning, daytime and evening otherwise), with its training sessions beside them. Needs IntervalTimer build 5.15 or later, which imports folders.</p>
       <div class="exp-list">
-        <div class="xrow"><button class="btn sm pri" data-act="weekFolderIT">Week ${ep.wk.no} as a folder</button><small>Seven day folders inside a folder for the week (${weekRange(ep.wk.no)}).</small></div>
+        <div class="xrow"><button class="btn sm pri" data-act="weekFolderIT">Week ${ep.wk.no} as a folder</button><small>Day 1 to Day 7 folders inside a folder for the week (${weekRange(ep.wk.no)} this time). Names use week and day numbers, not weekdays or dates, so the folders still fit if you start on another day.</small></div>
         <div class="xrow"><button class="btn sm" data-act="progFolderIT">Progression as a folder</button><small>A folder of week folders from week ${progStart()} for <select data-progweeks style="width:auto">${[4, 8, 12, 16, 24].map(n => `<option value="${n}"${n === VIEW.progWeeks ? ' selected' : ''}>${n} weeks</option>`).join('')}</select>, block by block. Stages move up as you pass gate tests, so export again after each test week.</small></div></div></div>`;
   }
   $('weekPane').innerHTML = h;
@@ -3332,7 +4135,7 @@ function renderPaths() {
     h = `<div class="card"><h3>Your main loops</h3><p class="small muted">Training is loops inside loops. Each day: check in, train, fuel, sleep. Each week: hard and easy days. Each block: build for three weeks, then unload and test. Passing a gate moves you up a stage; missing it repeats the block.</p>
       <div class="loops">
         <div class="loop">${ringSVG(['Check in', 'Train', 'Fuel', 'Sleep'], -1, 'Day', ['var(--R)', 'var(--S)', 'var(--P)', 'var(--E)'])}<b>Daily</b><br><span class="muted">The Today tab</span></div>
-        <div class="loop">${ringSVG(DAYS, wk.no === m.todayWeek ? m.todayIdx : -1, `Week ${wk.no}`, PLAN.days.map(dayColor))}<b>Weekly</b><br><span class="muted">Hard days hard, easy days easy</span></div>
+        <div class="loop">${ringSVG(inOrder(PLAN).map(d => DAYS[d.idx]), wk.no === m.todayWeek ? offOf(m.todayIdx) : -1, `Week ${wk.no}`, inOrder(PLAN).map(dayColor))}<b>Weekly</b><br><span class="muted">Hard days hard, easy days easy</span></div>
         <div class="loop">${ringSVG(['Build 1', 'Build 2', 'Build 3', 'Gate'], wk.w - 1, `Block ${wk.block}`, ['var(--accent)', 'var(--accent)', 'var(--accent)', 'var(--bad)'])}<b>Block</b><br><span class="muted">Week ${wk.w} of 4</span></div>
         <div class="loop">${ringSVG(['E', 'S', 'P', 'R'].map(q => `${q} · ${m.stage[q]}`), -1, 'Stages', ['var(--E)', 'var(--S)', 'var(--P)', 'var(--R)'])}<b>Path</b><br><span class="muted">Stage, blocks, gate, next stage</span></div>
       </div></div>`;
@@ -3363,7 +4166,7 @@ function renderFuel() {
         ${meals.map(x => `<tr title="${esc(x.tip)}"><td>${x.time}</td><td>${esc(x.name)}</td><td class="n">${x.carbs} g</td><td class="n">${x.protein} g</td></tr>`).join('')}</table>
         <p class="small muted" style="margin:6px 0 0">Times follow your wake time, session start and meals a day. Hitting the day's totals matters more than the clock. See <b>Meal plan</b> for real food.</p></div></div>`;
   } else if (sub === 'meals') {
-    const st = STYLES[P.diet], meals = mealPrep(buildMeals(d, f, P.diet, P.mealSeed));
+    const st = STYLES[P.diet], meals = dayTimeline(d, m, d.sessions).meals;
     const skip = [...P.avoidCats.map(c => FOOD_CAT[c][1].toLowerCase()), ...P.avoidFoods.filter(id => !P.avoidCats.some(c => FOOD_CAT[c][2].includes(id))).map(id => FOOD[id].name)];
     const mealMed = x => medHTML(medFoodNotes(x.items.map(it => it.id)));
     const T = meals.reduce((a, x) => ({ kcal: a.kcal + x.kcal, c: a.c + x.c, p: a.p + x.p, f: a.f + x.f, fib: a.fib + x.fib }), { kcal: 0, c: 0, p: 0, f: 0, fib: 0 });
@@ -3378,7 +4181,7 @@ function renderFuel() {
         ${meals.map((x, i) => `<details class="meal"${i === openI ? ' open' : ''}><summary><span class="tm">${x.time}</span><span class="dish">${esc(x.dish)}<small>${esc(x.name)}</small></span><span class="kc">${x.kcal} kcal</span></summary>
           <div class="mb"><ul>${x.items.map(it => `<li>${esc(foodText(it))}${medFlagged(it.id) ? ' <span class="flag-med" title="See the medicine note below">⚠</span>' : ''}</li>`).join('')}</ul>
             ${x.swaps.length ? `<div class="small muted">Swapped: ${x.swaps.map(([a, b]) => b ? `${esc(FOOD[b].name)} for ${esc(FOOD[a].name)}` : `no ${esc(FOOD[a].name)}`).join(', ')}.</div>` : ''}
-            <div class="muted">Carbs ${x.c} g · protein ${x.p} g · fat ${x.f} g. ${esc(x.tip)}</div>${mealMed(x)}
+            <div class="muted">Carbs ${x.c} g · protein ${x.p} g · fat ${x.f} g. ${esc(x.tip)}</div>${x.kid ? `<div class="kidn"><b>For the kids:</b> ${esc(x.kid.text)}</div>` : ''}${mealMed(x)}
             <details style="margin-top:4px"><summary class="small"><b>Prep steps</b> · about ${x.prepMins} min</summary><ol class="small">${x.prep.map(p => `<li>${esc(p.text)}</li>`).join('')}</ol></details></div></details>`).join('')}
         <p class="small muted narrow-only" style="margin:6px 0 0">Day total ${T.kcal} of ${f.kcal} kcal · carbs ${T.c} · protein ${T.p} · fat ${T.f} g. Nutrient coverage is under Micros.</p></div>
       <div class="card wide-only"><h3>${DAYS_LONG[d.idx]}'s plate against the target</h3>
@@ -3725,12 +4528,13 @@ function renderStats() {
         <button class="btn sm" data-go="setup:body">Update weight</button></div></div>`;
   } else if (sub === 'schedule') {
     const plan = PLAN, isThis = plan.wk.no === m.todayWeek;
-    const tls = plan.days.map(d => {
+    const ord = inOrder(plan);
+    const tls = ord.map(d => {
       const ctx = isThis && d.idx === m.todayIdx && !m.notStarted ? (() => { const r = readiness(todayCheckin()); return d.sessions.map(s => r ? adjustSession(s, r.level, m) : s); })() : (isThis && m.notStarted ? [] : d.sessions);
       return dayTimeline(d, m, ctx);
     });
     const t0 = Math.min(...tls.map(t => t.wake)) - 15, t1 = Math.max(...tls.map(t => t.bed)) + 15;
-    const rows = tls.map((t, i) => ({ label: DAYS[i], on: isThis && i === m.todayIdx, segs: t.ev.filter(x => KCOL[x.kind] && x.kind !== 'sleep').map(x => ({ s: x.s, e: Math.max(x.e, x.s + 3), kind: x.kind, tip: `${DAYS[i]} ${hm(x.s)}–${hm(x.e)}: ${x.kind === 'meal' ? x.meal.name.replace(/ \(.*/, '') + ', ' + x.title : x.title}` })) }));
+    const rows = tls.map((t, i) => ({ label: DAYS[ord[i].idx], on: isThis && ord[i].idx === m.todayIdx, segs: t.ev.filter(x => KCOL[x.kind] && x.kind !== 'sleep').map(x => ({ s: x.s, e: Math.max(x.e, x.s + 3), kind: x.kind, tip: `${DAYS[ord[i].idx]} ${hm(x.s)}–${hm(x.e)}: ${x.kind === 'meal' ? x.meal.name.replace(/ \(.*/, '') + ', ' + x.title : x.title}` })) }));
     const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
     const tot = k => Math.round(tls.reduce((a, t) => a + t.ev.filter(x => x.kind === k).reduce((b, x) => b + x.e - x.s, 0), 0) / 6) / 10;
     h = `<div class="card">${weekNav(plan.wk)}<div class="legend">${['train', 'prep', 'meal', 'work', 'break', 'wind'].map(k => `<span><i style="background:${KCOL[k]}"></i>${KIND_NAME[k]}</span>`).join('')}</div>
@@ -3755,10 +4559,88 @@ function renderStats() {
 }
 
 // ---------- Setup ----------
+// ---------- Missed sessions, and the kit for today ----------
+function missedCard(m) {
+  const a = missedAdvice(m);
+  if (!a) return '';
+  const nm = x => `${DAYS[(parseDate(x.date).getDay() + 6) % 7]} ${shortDate(parseDate(x.date))}: ${x.s.title}`;
+  VIEW.missKeys = a.missed ? a.missed.map(x => x.s.key) : [...a.list, ...a.older].map(x => x.s.key);
+  if (a.kind === 'repeat' || a.kind === 'restart') {
+    const light = a.kind === 'restart' ? 0.85 : a.gap >= 14 ? 0.9 : 0;
+    return `<div class="card missed" style="flex:none;margin-bottom:8px"><h3 style="margin:0 0 4px">Welcome back: ${a.gap} days since your last session</h3>
+      <p class="small">${a.kind === 'restart' ? `After four weeks or more, endurance has dropped and strength has started to. Restart block ${Math.ceil(a.week / 4)} from its first week, today, with the first week about 15% lighter.` : `After ${a.gap >= 14 ? 'two weeks' : 'ten days'} or so, pick up where you left off: repeat week ${a.week} from today${light ? ', a little lighter' : ''}, rather than jumping ahead.`}</p>
+      <div class="row"><button class="btn sm pri" data-act="mvRepeat" data-week="${a.week}" data-light="${light}">${a.kind === 'restart' ? `Restart from week ${a.week}` : `Repeat week ${a.week} from today`}</button><button class="btn sm" data-act="mvKeep">Carry on with week ${M.todayWeek}</button></div></div>`;
+  }
+  const rows = a.list.map(x => `<div class="mrow"><span>${esc(nm(x))}${x.key ? '' : ' <small class="muted">(easy: fine to let go)</small>'}</span>${x.to ? `<button class="btn sm pri" data-act="mvGo" data-key="${x.s.key}" data-to="${x.to}">Move to ${x.to === isoDate(new Date()) ? 'today' : esc(DAYS_LONG[(parseDate(x.to).getDay() + 6) % 7])}</button>` : x.key ? '<small class="muted">No good day left this week</small>' : ''}<button class="btn sm" data-act="mvSkip" data-key="${x.s.key}">Let it go</button></div>`).join('');
+  return `<div class="card missed" style="flex:none;margin-bottom:8px;max-height:34%;overflow:auto"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Missed ${plural(a.list.length + a.older.length, 'session')}</h3><button class="btn sm" data-act="mvSkipAll">Let them all go</button></div>
+    ${a.list.length ? `<p class="small muted" style="margin:2px 0">Hard sessions move to a day this week with no hard day beside it; easy ones are best let go. Never cram two missed sessions into one day.</p>${rows}` : ''}
+    ${a.older.length ? `<p class="small muted" style="margin:4px 0 0">${plural(a.older.length, 'session')} from last week ${a.older.length === 1 ? 'was' : 'were'} missed. The plan has moved on; no need to make ${a.older.length === 1 ? 'it' : 'them'} up.</p>` : ''}</div>`;
+}
+function kitBar(d) {
+  if (!P.kits.length || !d) return '';
+  const cur = kitFor(d).id;
+  return `<div class="kitbar" style="flex:none;margin-bottom:6px"><span class="muted">Kit today:</span>${pills('kittoday', kitList().map(k => [k.id, k.name]), cur)}</div>`;
+}
+
+// ---------- Setup: time blocks, family, kit ----------
+const dayChecks = (k, on) => `<div class="days">${DAYS.map((x, i) => `<label><input type="checkbox" data-k="${k}.${i}"${on.includes(i) ? ' checked' : ''}>${x}</label>`).join('')}</div>`;
+function blocksSetup() {
+  return `<div class="cols two"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Time blocks</h3><button class="btn sm pri" data-act="blkAdd">Add a block</button></div>
+      <p class="small muted">Block out time that other things take: a commute, a class, appointments, church, a second job. Training, meals, family jobs and desk breaks all plan around them.</p>
+      ${P.blocks.map(b => `<div class="blockrow"><div><input data-k="blk.${b.id}.name" value="${esc(b.name)}" aria-label="Name" style="width:100%"></div><button class="btn sm" data-act="blkDel" data-id="${b.id}" aria-label="Remove ${esc(b.name)}">✕</button>
+        <div class="row small" style="grid-column:1/-1"><input type="time" data-k="blk.${b.id}.s" value="${b.s}" aria-label="Starts"> to <input type="time" data-k="blk.${b.id}.e" value="${b.e}" aria-label="Ends">
+          <span class="muted">${b.date ? 'only on' : 'every'}</span>${b.date ? '' : dayChecks(`blk.${b.id}.day`, b.days)}<input type="date" data-k="blk.${b.id}.date" value="${b.date || ''}" aria-label="One date only" title="Set a date for a one-off block; clear it to repeat weekly"></div></div>`).join('') || '<p class="muted">No blocks yet.</p>'}</div>
+    <div class="card"><h3>How the day plans around them</h3><p class="small muted">Blocks are placed first. A session that would overlap moves to the nearest free window the same day (with 10 minutes to get ready and 15 after), meals move to just after a block, and focus blocks at work fill only the time that is left. A block that ends after midnight carries on into the night.</p>
+      <p class="small muted">For school runs, bedtimes, chores and the rest of family life, use <button class="btn sm" data-sub="setup:family">Family</button>: it fills those in for you.</p></div></div>`;
+}
+function familySetup() {
+  const F = P.fam, ages = kidAges();
+  let summary = '';
+  if (F.on && ages.length) {
+    const d = { idx: F.school[0] ?? 0, date: isoDate(new Date()) }, c = famCtx(d, toMin(P.wake), toMin(P.wake) + 1440 - Math.round(P.sleep * 60));
+    summary = `<p class="note">On school days the kids get up at <b>${clockText(hm(c.kidWake))}</b>, leave at <b>${clockText(hm(c.depart))}</b> and are back around <b>${clockText(hm(c.home))}</b>. Bedtime for the youngest is <b>${clockText(hm(c.kidBed))}</b> (${kidSleep(Math.min(...ages))} h of sleep for age ${Math.min(...ages)}).${toMin(P.wake) > c.kidWake - 15 ? ` <b>Your wake time (${clockText(P.wake)}) is after theirs:</b> mornings will be tight; consider waking earlier under Schedule.` : ''}</p>`;
+  }
+  const catHTML = ([cat, cname]) => {
+    const list = FAM.filter(o => o.cat === cat && famApplies(o));
+    if (!list.length) return '';
+    return `<h4 style="margin:10px 0 2px">${cname}</h4>${list.map(o => {
+      const st = famState(o), ed = F.edits[o.id] || {}, timed = !o.merge;
+      return `<div class="famopt ${st === 'off' ? 'off' : ''}"><span><b>${esc(o.name)}</b><small>${esc(o.note || ({ school: 'School days', eve: 'Evenings before school', daily: 'Every day', w1: 'Once a week', w2: 'Twice a week' }[o.when]))}</small></span>
+        <span class="seg">${Object.entries(FAM_STATE).map(([k, t]) => `<button type="button" data-famst="${o.id}" data-v="${k}" class="${st === k ? 'on' : ''}"${k === 'share' && !F.partner ? ' disabled' : ''}>${t}</button>`).join('')}</span>
+        ${timed && st !== 'off' ? `<div class="adj">Minutes <input type="number" min="5" max="240" data-k="famedit.${o.id}.mins" value="${ed.mins || ''}" placeholder="${o.run ? Math.max(10, F.travel * 2) : o.mins || 'auto'}"> ${o.at && !Array.isArray(o.at({ ...famCtx({ idx: 0, date: isoDate(new Date()) }, 420, 1380) })) ? 'Starts' : 'Preferred start'} <input type="time" data-k="famedit.${o.id}.s" value="${ed.s || ''}"></div>` : ''}</div>`;
+    }).join('')}`;
+  };
+  return `<div class="cols two"><div class="card"><h3>Family</h3>
+      <label class="row" style="margin-bottom:8px"><input type="checkbox" data-k="fam.on"${F.on ? ' checked' : ''}> <b>Plan family life into my day</b></label>
+      <p class="small muted">School runs, meals with the kids, bedtimes, chores and time together go into the Day timeline as blocks, and training and meals plan around them. Pick what applies on the right; each one can be yours, shared with a partner (every other day or week), or left out.</p>
+      ${F.on ? `<span class="small muted">Children's ages</span><div class="row" style="margin:3px 0 8px">${F.kids.map((k, i) => `<span class="tp" style="width:auto"><input type="number" min="0" max="17" data-k="famkid.${i}" value="${k.age}" style="width:56px" aria-label="Child ${i + 1} age"><button class="btn sm" data-act="famKidDel" data-i="${i}" aria-label="Remove child ${i + 1}">✕</button></span>`).join('')}<button class="btn sm" data-act="famKidAdd">+ Child</button></div>
+      <label class="row small" style="margin-bottom:8px"><input type="checkbox" data-k="fam.partner"${F.partner ? ' checked' : ''}> A partner shares the load</label>
+      <span class="small muted">School days</span>${dayChecks('fam.school', F.school)}
+      <div class="grid2" style="margin-top:8px">${field('School starts', `<input type="time" data-k="fam.schoolStart" value="${F.schoolStart}">`)}${field('School ends', `<input type="time" data-k="fam.schoolEnd" value="${F.schoolEnd}">`)}
+        ${field('Travel each way (min)', `<input type="number" min="0" max="90" data-k="fam.travel" value="${F.travel}">`, '0 for a bus stop or a walk to the gate')}${field('Kids wake', `<input type="time" data-k="fam.kidWake" value="${F.kidWake}">`, 'Leave blank to work it out from school start')}
+        ${field('Family dinner', `<input type="time" data-k="fam.dinner" value="${F.dinner}">`)}${field("Kids' meals", sel('fam.kidMeals', [['steal', 'Take theirs from the main dish'], ['own', 'Make them their own dish'], ['off', "Don't plan kids' food"]], F.kidMeals))}</div>
+      <span class="small muted">The kids can't eat (allergies, dislikes)</span>
+      <div class="pills" style="margin-top:3px">${FOOD_CATS.filter(c => !['sugar', 'fats', 'grains', 'starch'].includes(c[0])).map(c => `<button data-kidavoid="${c[0]}" class="${F.kidAvoid.includes(c[0]) ? 'on' : ''}">${esc(c[1])}</button>`).join('')}</div>
+      ${summary}` : ''}</div>
+    <div class="card">${F.on ? `<div class="row" style="justify-content:space-between"><h3 style="margin:0">What goes in the day</h3><button class="btn sm" data-act="famReset">Back to suggestions</button></div>
+      <p class="small muted">Suggestions fit your children's ages. Fixed jobs (school runs, bedtimes) keep their times; the rest go in the first free gap of their window, never in work hours. Change the minutes or set a start time to adjust any of them. For anything else, add a <button class="btn sm" data-sub="setup:blocks">Time block</button>.</p>
+      ${FAM_CATS.map(catHTML).join('')}
+      <p class="small muted" style="margin-top:8px">Sleep by age from the American Academy of Sleep Medicine; homework at about 10 minutes per grade; 60 minutes of activity a day for children (CDC); chores by age after the AAP. Time use for comparison: adults with a child under 6 spend about 2.6 h a day caring for the household and 2.2 h on housework (BLS American Time Use Survey 2024).</p>` : '<h3>What goes in the day</h3><p class="muted">Turn on family planning to see the options.</p>'}</div></div>`;
+}
+function kitSetup() {
+  const lvl = (k, v) => sel(k, KIT_LEVELS, v);
+  return `<div class="cols two"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Kits</h3><button class="btn sm pri" data-act="kitAdd"${P.kits.length >= 4 ? ' disabled' : ''}>Add a kit</button></div>
+      <p class="small muted">Train in more than one place? Each kit is the equipment one place has. Every session is built for the kit of its day, and each strength exercise lists what to do instead with your other kits (they come along to IntervalTimer and the clock as variants).</p>
+      <div class="blockrow"><div><b>Usual</b> <small class="muted">${esc(KIT_LEVELS[P.equip][1])}, ${P.bar ? 'pull-up bar' : 'no bar'}</small></div><button class="btn sm" data-sub="setup:schedule">Change</button></div>
+      ${P.kits.map(k => `<div class="blockrow"><div class="grid3" style="margin:0"><input data-k="kit.${k.id}.name" value="${esc(k.name)}" aria-label="Kit name">${lvl(`kit.${k.id}.equip`, k.equip)}${sel(`kit.${k.id}.bar`, [['1', 'Pull-up bar'], ['0', 'No bar']], k.bar ? '1' : '0')}</div><button class="btn sm" data-act="kitDel" data-id="${k.id}" aria-label="Remove ${esc(k.name)}">✕</button></div>`).join('')}</div>
+    <div class="card"><h3>Which kit, which day</h3>${P.kits.length ? `<div class="grid4">${DAYS.map((x, i) => field(x, sel(`kitday.${i}`, kitList().map(k => [k.id, k.name]), P.kitDays[i] || 'main'))).join('')}</div>
+      <p class="small muted">For a one-off (a trip, the gym closed), change the kit on Today: that day's session is rebuilt straight away.</p>` : '<p class="muted">Add a kit to choose one by weekday.</p>'}</div></div>`;
+}
+
 function renderSetup() {
   const m = M, a = ATHLETE[P.athlete], e = emphasis(), sub = VIEW.sub.setup;
   const nInj = Object.keys(P.inj).length;
-  subtabs('setup', [['athlete', 'Athlete'], ['body', 'Body'], ['tests', 'Conditioning'], ['injuries', `Injuries${nInj ? ' · ' + nInj : ''}`], ['schedule', 'Schedule'], ['desk', 'Desk routine'], ['health', `Health${P.meds.length ? ' · ' + P.meds.length : ''}`], ['data', 'Data']]);
+  subtabs('setup', [['athlete', 'Athlete'], ['body', 'Body'], ['tests', 'Conditioning'], ['injuries', `Injuries${nInj ? ' · ' + nInj : ''}`], ['schedule', 'Schedule'], ['blocks', `Time blocks${P.blocks.length ? ' · ' + P.blocks.length : ''}`], ['family', `Family${P.fam.on ? ' · on' : ''}`], ['kit', `Kit${P.kits.length ? ' · ' + (P.kits.length + 1) : ''}`], ['desk', 'Desk routine'], ['health', `Health${P.meds.length ? ' · ' + P.meds.length : ''}`], ['data', 'Data']]);
   let h = '';
   if (sub === 'athlete') {
     h = `${FIRST_RUN && !VIEW.started ? `<div class="card note good" style="margin:0 0 10px"><b>Welcome.</b> Pick your athlete type and a quick start. Everything else has sensible defaults you can refine later. <button class="btn sm pri" data-act="start">Show my plan</button></div>` : ''}
@@ -3816,9 +4698,13 @@ function renderSetup() {
         ${field('Sleep target (h)', num('sleep', P.sleep, 'step="0.25" min="6" max="11"'))}${field('Meals a day', sel('meals', [3, 4, 5, 6].map(n => [n, n]), P.meals))}</div>
         ${field('Eating style', sel('diet', Object.values(STYLES).map(s => [s.id, s.name]), P.diet))}
         ${field('Plan start (week 1)', `<input type="date" data-k="planStart" value="${P.planStart}">`)}
-        <p class="small" style="margin:-4px 0 8px">${planStartText(m)} <button class="btn sm" data-act="startNow">Restart from this week</button></p>
+        <p class="small" style="margin:-4px 0 8px">${planStartText(m)} <button class="btn sm" data-act="startNow">Start week 1 today</button></p>
+        <label class="row small" style="margin-bottom:8px"><input type="checkbox" data-k="track"${P.trackFrom ? ' checked' : ''}> Track sessions done, and help with missed ones</label>
         <p class="small muted" style="margin:0">Work hours and breaks: <button class="btn sm" data-sub="setup:desk">Desk routine</button>.</p></div></div>`;
-  } else if (sub === 'desk') {
+  } else if (sub === 'blocks') h = blocksSetup();
+  else if (sub === 'family') h = familySetup();
+  else if (sub === 'kit') h = kitSetup();
+  else if (sub === 'desk') {
     const m = M;
     const R = RHYTHMS[P.rhythm], avoid = m.inj.avoid;
     h = `<div class="cols two"><div class="card"><h3>Desk routine</h3>
@@ -3835,8 +4721,8 @@ function renderSetup() {
         <ul style="list-style:none;padding:0">${DESK.map(x => { const out = x.tags.some(t => avoid.has(t)); return `<li${out ? ' style="opacity:.5"' : ''}><details><summary><b>${esc(x.name)}</b> <span class="muted small">${x.mins} min${out ? ' · left out for your injury' : ''}</span></summary><div class="small muted" style="padding:0 0 6px 14px">${esc(x.cue)}</div></details></li>`; }).join('')}</ul></div></div>`;
   } else if (sub === 'health') {
     h = `<div class="card"><h3>Regular medicines</h3><p class="small">Tick any you take, and the app adds general cautions where a medicine meets caffeine, food or training: on Today's session, the meal plan, supplements and the Day plan. Nothing is changed in your plan automatically.</p>
-      <div class="medlist">${MEDS.map(x => `<label><input type="checkbox" data-med="${x.id}"${P.meds.includes(x.id) ? ' checked' : ''}><span><b>${esc(x.name)}</b><small>${esc(x.ex)}</small></span></label>`).join('')}</div>
-      ${P.meds.length ? `<h4 style="margin-top:10px">Your cautions</h4>${medsOn().map(x => `<div class="medn"><b>${esc(x.name)}</b><ul class="small" style="margin:2px 0 0">${['caffeine', 'food', 'fuel', 'supp', 'hr', 'impact', 'long', 'train', 'wake'].filter(k => x[k]).map(k => `<li>${esc(k === 'food' ? x.food[1] : x[k])}</li>`).join('')}</ul></div>`).join('')}` : ''}
+      ${MED_GROUPS.map(([g, gname]) => `<h4 style="margin:10px 0 4px">${gname}</h4><div class="medlist">${MEDS.filter(x => (x.grp || 'other') === g).map(x => `<label><input type="checkbox" data-med="${x.id}"${P.meds.includes(x.id) ? ' checked' : ''}><span><b>${esc(x.name)}</b><small>${esc(x.ex)}</small></span></label>`).join('')}</div>`).join('')}
+      ${P.meds.length ? `<h4 style="margin-top:10px">Your cautions</h4>${medsOn().map(x => `<div class="medn"><b>${esc(x.name)}</b><ul class="small" style="margin:2px 0 0">${['caffeine', 'food', 'fuel', 'supp', 'hr', 'impact', 'long', 'train', 'wake', 'eve'].filter(k => x[k]).map(k => `<li>${esc(k === 'food' ? x.food[1] : x[k])}</li>`).join('')}</ul></div>`).join('')}` : ''}
       <p class="disclaimer" style="margin-top:10px">General information about common interactions, not medical advice, and not a complete list. Your pharmacist or prescriber knows your doses and other medicines: ask them before changing anything.</p></div>`;
   } else {
     h = `<div class="card"><h3>Your data</h3><p class="small muted">Everything is saved in this browser only. Back it up to move it to another device.</p>
@@ -3849,7 +4735,7 @@ function renderSetup() {
 function planStartText(m) {
   if (m.notStarted) return `Week 1 starts on ${shortDate(m.planStart)} (in ${plural(m.startsIn, 'day')}). Until then, Today shows a preview.`;
   const wk = weekInfo(m.todayWeek), gw = gateWeek();
-  return `Weeks run Monday to Sunday from ${shortDate(m.planStart)}. Today is in <b>week ${m.todayWeek}</b> (block ${wk.block}, week ${wk.w} of 4: ${wk.deload ? 'unload and gate tests' : ['build', 'build more', 'peak load'][wk.w - 1]}). Next gate tests: ${weekRange(gw)}.`;
+  return `Weeks run seven days, ${DAYS_LONG[m.startWd]} to ${DAYS_LONG[(m.startWd + 6) % 7]}, from ${shortDate(m.planStart)}. Today is in <b>week ${m.todayWeek}</b> (block ${wk.block}, week ${wk.w} of 4: ${wk.deload ? 'unload and gate tests' : ['build', 'build more', 'peak load'][wk.w - 1]}). Next gate tests: ${weekRange(gw)}.`;
 }
 function renderLive() {
   const m = M, plan = todayPlan(), d = plan.days[m.todayIdx], L = PLAN.days.map(dayLoad);
@@ -3871,6 +4757,31 @@ function setPath(k, raw, el) {
     if (cur.status === 'none') delete P.inj[id]; else P.inj[id] = cur;
     return;
   }
+  if (parts[0] === 'fam') {
+    const F = P.fam, key = parts[1];
+    if (key === 'on' || key === 'partner') F[key] = el.checked;
+    else if (key === 'school') { const s = new Set(F.school); if (el.checked) s.add(+parts[2]); else s.delete(+parts[2]); F.school = [...s].sort((a, b) => a - b); }
+    else if (key === 'travel') F.travel = n(raw) || 0;
+    else F[key] = raw;
+    return;
+  }
+  if (parts[0] === 'famkid') { if (P.fam.kids[+parts[1]]) P.fam.kids[+parts[1]].age = n(raw) ?? 0; return; }
+  if (parts[0] === 'famedit') {
+    const e = P.fam.edits[parts[1]] = P.fam.edits[parts[1]] || {};
+    if (parts[2] === 'mins') { const v = n(raw); if (v > 0) e.mins = v; else delete e.mins; } else if (raw) e.s = raw; else delete e.s;
+    return;
+  }
+  if (parts[0] === 'blk') {
+    const b = P.blocks.find(x => x.id === parts[1]); if (!b) return;
+    if (parts[2] === 'day') { const s = new Set(b.days); if (el.checked) s.add(+parts[3]); else s.delete(+parts[3]); b.days = [...s].sort((x, y) => x - y); if (!b.days.length && !b.date) b.days = [+parts[3]]; }
+    else if (parts[2] === 'date') b.date = raw || null;
+    else if ((parts[2] === 's' || parts[2] === 'e') && !raw) return;
+    else b[parts[2]] = raw;
+    return;
+  }
+  if (parts[0] === 'kit') { const k = P.kits.find(x => x.id === parts[1]); if (!k) return; if (parts[2] === 'bar') k.bar = raw === '1'; else if (parts[2] === 'equip') k.equip = +raw; else k.name = raw; return; }
+  if (parts[0] === 'kitday') { if (raw === 'main') delete P.kitDays[parts[1]]; else P.kitDays[parts[1]] = raw; return; }
+  if (k === 'track') { P.trackFrom = el.checked ? isoDate(new Date()) : null; return; }
   if (parts[0] === 'wday') { const s = new Set(P.workDays); if (el.checked) s.add(+parts[1]); else s.delete(+parts[1]); P.workDays = [...s].sort((a, b) => a - b); return; }
   if (k === 'desk' || k === 'standDesk') { P[k] = el.checked; return; }
   if (k === 'planStart') { if (parseDate(raw)) { P.planStart = raw; VIEW.week = null; VIEW.exportWeek = null; VIEW.planMoved = true; } return; }
@@ -3889,6 +4800,7 @@ function setPath(k, raw, el) {
 // =============================================================================
 function renderOutputs() {
   M = buildModel();
+  PLAN_CACHE = new Map();
   if (VIEW.week == null) VIEW.week = M.todayWeek;
   if (VIEW.day == null) VIEW.day = M.todayIdx;
   PLAN = planWeek(M, VIEW.week);
@@ -3933,6 +4845,12 @@ document.addEventListener('change', e => {
     if (VIEW.planMoved) { VIEW.planMoved = false; toast(M.notStarted ? `Week 1 starts ${shortDate(M.planStart)}; Today shows a preview until then` : `Week 1 now starts ${shortDate(M.planStart)}. Today is week ${M.todayWeek}.`); }
     return;
   }
+  const dn = e.target.closest('[data-done]');
+  if (dn) { markDone(dn.dataset.done, dn.checked ? 'done' : null); save(); renderOutputs(); if (CLK) { if (CLK.mode === 'day') CLK.today = dayCtxToday(); clockDraw(); } return; }
+  const ck = e.target.closest('[data-clkchk]'); if (ck) return clockDo({ t: 'check', k: +ck.dataset.clkchk, v: ck.checked });
+  const dt = e.target.closest('[data-daytick]');
+  if (dt && CLK) { const date = CLK.today.d.date, tk = P.ticks[date] = P.ticks[date] || {}; if (dt.checked) tk[dt.dataset.daytick] = 1; else delete tk[dt.dataset.daytick]; if (!P.trackFrom) P.trackFrom = date; save(); return clockDraw(); }
+  const af = e.target.closest('[data-asfile]'); if (af) { VIEW.asFile = af.checked; return; }
   const pw = e.target.closest('[data-progweeks]');
   if (pw) { VIEW.progWeeks = +pw.value || 12; return renderWeek(); }
   const md = e.target.closest('[data-med]');
@@ -3975,8 +4893,33 @@ document.addEventListener('click', e => {
       return updateDial();
     }
   }
+  const fs = t.closest('[data-famst]'); if (fs) { P.fam.opts[fs.dataset.famst] = fs.dataset.v; save(); return renderAll(); }
+  const ka = t.closest('[data-kidavoid]'); if (ka) { const c = ka.dataset.kidavoid; P.fam.kidAvoid = P.fam.kidAvoid.includes(c) ? P.fam.kidAvoid.filter(x => x !== c) : [...P.fam.kidAvoid, c]; save(); return renderAll(); }
+  const kt = t.closest('[data-kittoday]'); if (kt) { const d = todayPlan().days[M.todayIdx]; const id = kt.dataset.kittoday; if (id === (P.kitDays[d.idx] || 'main')) delete P.kitDates[d.date]; else P.kitDates[d.date] = id; save(); renderAll(); return toast(`Today's session rebuilt for the ${kitById(id).name.toLowerCase()} kit`); }
+  const cm = t.closest('[data-clkmode]'); if (cm) { if (cm.dataset.clkmode === 'day') { CLK.mode = 'day'; clockDraw(); } else if (CLK.s) { CLK.mode = 'session'; clockDraw(); } else { const s = CLK.today.sessions[0]; if (s) clockOpen('session', `${M.todayWeek}:${s.day}:${s.slot}`, CLK.today.r); } return; }
+  const cv = t.closest('[data-clkvar]'); if (cv && CLK?.run) { const k = Math.min(CLK.run.i, CLK.run.n - 1), v = +cv.dataset.clkvar, x = ivOf(CLK.ivs[k], v); return clockDo({ t: 'vary', k, v, dur: x.open ? 0 : x.duration * 1000 }); }
   const b = t.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
+  if (act.startsWith('clk') && act !== 'clkSession' && CLK) {
+    const ev = { clkStart: 'start', clkPause: 'pause', clkResume: 'resume', clkNext: 'next', clkBack: 'back', clkRestart: 'restart' }[act];
+    if (ev) return clockDo({ t: ev });
+  }
+  if (act === 'clockGo') return clockOpen('session', b.dataset.key, b.dataset.adjusted === '1');
+  if (act === 'clkSession') return clockOpen('session', b.dataset.key, !!readiness(todayCheckin()));
+  if (act === 'runDay') return clockOpen('day');
+  if (act === 'clockClose') return clockClose();
+  if (act === 'mvGo') { P.moves = P.moves.filter(x => x.key !== b.dataset.key); P.moves.push({ key: b.dataset.key, to: b.dataset.to }); save(); renderAll(); return toast(`Moved to ${shortDate(parseDate(b.dataset.to))}`); }
+  if (act === 'mvSkip') { markDone(b.dataset.key, 'skip'); save(); return renderAll(); }
+  if (act === 'mvSkipAll') { (VIEW.missKeys || []).forEach(k => markDone(k, 'skip')); save(); return renderAll(); }
+  if (act === 'mvRepeat') { restartAt(+b.dataset.week, +b.dataset.light || null); VIEW.week = VIEW.day = VIEW.exportWeek = null; save(); renderAll(); return toast(`Week ${b.dataset.week} starts again today`); }
+  if (act === 'mvKeep') { (VIEW.missKeys || []).forEach(k => markDone(k, 'skip')); P.trackFrom = isoDate(new Date()); save(); return renderAll(); }
+  if (act === 'famKidAdd') { P.fam.kids.push({ age: 5 }); save(); return renderAll(); }
+  if (act === 'famKidDel') { P.fam.kids.splice(+b.dataset.i, 1); save(); return renderAll(); }
+  if (act === 'famReset') { P.fam.opts = {}; P.fam.edits = {}; save(); return renderAll(); }
+  if (act === 'blkAdd') { P.blocks.push({ id: uid(), name: 'Busy', days: [0, 1, 2, 3, 4], date: null, s: '12:00', e: '13:00' }); save(); return renderAll(); }
+  if (act === 'blkDel') { P.blocks = P.blocks.filter(x => x.id !== b.dataset.id); save(); return renderAll(); }
+  if (act === 'kitAdd') { const names = ['Gym', 'Travel', 'Work', 'Outdoors']; P.kits.push({ id: uid(), name: names.find(n => !P.kits.some(k => k.name === n)) || 'Kit', equip: P.kits.length ? 0 : 2, bar: !P.kits.length }); save(); return renderAll(); }
+  if (act === 'kitDel') { const id = b.dataset.id; P.kits = P.kits.filter(x => x.id !== id); for (const o of [P.kitDays, P.kitDates]) for (const k of Object.keys(o)) if (o[k] === id) delete o[k]; save(); return renderAll(); }
   if (act === 'theme') { const cur = document.documentElement.dataset.theme; const dark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; setTheme(dark ? 'light' : 'dark'); }
   else if (act === 'about') openAbout();
   else if (act === 'start') { VIEW.started = true; save(); showTab('today'); renderAll(); }
@@ -3986,11 +4929,11 @@ document.addEventListener('click', e => {
   else if (act === 'weekToday') { VIEW.week = M.todayWeek; VIEW.day = M.todayIdx; renderOutputs(); }
   else if (act === 'print') window.print();
   else if (act === 'shuffle') { P.mealSeed = (P.mealSeed + 1) % 60; save(); renderFuel(); }
-  else if (act === 'exportOne') {
+  else if (act === 'exportOne' || act === 'exportFile') {
     const s = findSession(b.dataset.key, b.dataset.adjusted === '1'); if (!s) return;
-    const w = +b.dataset.key.split(':')[0];
-    download(`interval-${DAYS[s.day]}-week${w}.json`, routinesFile([sessionToRoutine(s, routineName(s, w), IT_PALETTE[s.day % IT_PALETTE.length])]));
-    toast('Saved. In IntervalTimer: Settings → Import routines');
+    const w = +b.dataset.key.split(':')[0], file = routinesFile([sessionToRoutine(s, routineName(s, w), IT_PALETTE[s.day % IT_PALETTE.length])]), fname = `interval-week${w}-session${s.no || 1}.json`;
+    if (act === 'exportOne') sendToIT(file, fname);
+    else { download(fname, file); toast('Saved. In IntervalTimer: Settings → Import routines'); }
   }
   else if (act === 'quick') {
     const cur = todayCheckin();
@@ -4004,12 +4947,12 @@ document.addEventListener('click', e => {
     all.forEach(x => { x.open = open; });
     scope.querySelectorAll('[data-act="xall"]').forEach(x => { x.textContent = open ? 'Collapse all' : 'Expand all'; });
   }
-  else if (act === 'startNow') { P.planStart = isoDate(mondayOf(new Date())); VIEW.week = VIEW.exportWeek = null; save(); renderAll(); toast(`Week 1 starts ${shortDate(mondayOf(new Date()))}: today is week 1`); }
+  else if (act === 'startNow') { P.planStart = isoDate(new Date()); VIEW.week = VIEW.exportWeek = null; save(); renderAll(); toast(`Week 1 starts today, ${shortDate(new Date())}`); }
   else if (act === 'avoidClear') { P.avoidCats = []; P.avoidFoods = []; save(); renderAll(); }
   else if (act === 'dayFolderIT') {
     const { plan, d, tl } = dayCtx(), w = plan.wk.no;
     const file = folderFile(out => dayFolder(d, w, tl, null, out));
-    download(`interval-${DAYS[d.idx]}-week${w}-folder.json`, file); toast(`Saved a folder of ${plural(file.routines.length, 'routine')}. In IntervalTimer: Settings → Import`);
+    deliver(`interval-week${w}-day${d.off + 1}-folder.json`, file);
   }
   else if (act === 'weekFolderIT' || act === 'progFolderIT') {
     const wn = VIEW.exportWeek || PLAN.wk.no;
@@ -4019,12 +4962,11 @@ document.addEventListener('click', e => {
       const a = progStart(), n = VIEW.progWeeks;
       file = folderFile(out => { const f = { id: uid(), name: `${M.athlete.name.replace(/ \(.*/, '')} · weeks ${a}–${a + n - 1}`.slice(0, 40), color: '#5AA9FF', parent: null }; out.folders.push(f); for (let k = 0; k < n; k++) weekFolder(a + k, f.id, out); return f; });
     }
-    download(act === 'weekFolderIT' ? `interval-week${wn}-folder.json` : `interval-progression-weeks${progStart()}-${progStart() + VIEW.progWeeks - 1}.json`, file);
-    toast(`Saved ${plural(file.folders.length, 'folder')} and ${plural(file.routines.length, 'routine')}`);
+    deliver(act === 'weekFolderIT' ? `interval-week${wn}-folder.json` : `interval-progression-weeks${progStart()}-${progStart() + VIEW.progWeeks - 1}.json`, file);
   }
   else if (act === 'dayIT' || act === 'dayTxt' || act === 'dayIcs') {
-    const { plan, d, tl } = dayCtx(), w = plan.wk.no, tag = `${DAYS[d.idx]}-week${w}`;
-    if (act === 'dayIT') { download(`interval-day-${tag}.json`, dayRoutines(d, w, tl)); toast('Saved. In IntervalTimer: Settings → Import routines'); }
+    const { plan, d, tl } = dayCtx(), w = plan.wk.no, tag = `week${w}-day${d.off + 1}`;
+    if (act === 'dayIT') deliver(`interval-day-${tag}.json`, dayRoutines(d, w, tl));
     else if (act === 'dayTxt') download(`day-plan-${tag}.txt`, dayText(d, w, tl), 'text/plain');
     else { download(`day-plan-${tag}.ics`, dayICS(d, w, tl), 'text/calendar'); toast('Open the file to add the events to your calendar'); }
   }
@@ -4053,8 +4995,7 @@ document.addEventListener('click', e => {
   else if (act === 'expGo') {
     const list = [...VIEW.picked].filter(k => +k.split(':')[0] === VIEW.exportWeek).map(k => findSession(k)).filter(Boolean);
     if (!list.length) return;
-    download(`interval-progression-week${VIEW.exportWeek}.json`, routinesFile(list.map(s => sessionToRoutine(s, routineName(s, VIEW.exportWeek), IT_PALETTE[s.day % IT_PALETTE.length]))));
-    toast(`Saved ${plural(list.length, 'routine')}`);
+    deliver(`interval-progression-week${VIEW.exportWeek}.json`, routinesFile(list.map(s => sessionToRoutine(s, routineName(s, VIEW.exportWeek), IT_PALETTE[s.day % IT_PALETTE.length]))));
   }
   else if (act === 'saveProfile') download(`fitness-paths-profile-${isoDate(new Date())}.json`, { app: 'fitness-progression-paths', profile: P });
   else if (act === 'loadProfile') $('filePick').click();
@@ -4203,6 +5144,7 @@ function wireUpdateButtons(o) {
 wireUpdateButtons({ check: $('updCheck'), reload: $('updReload'), msg: $('updMsg'), hot: 'pri', cachePrefix: 'fpp-', build: APP_BUILD, buildRe: /APP_BUILD = ['"]([^'"]*)['"]/ });
 
 // Returning visitors land on Today; a first visit starts with two choices in Setup.
+readInbox();
 renderAll();
 showTab(FIRST_RUN ? 'setup' : 'today');
 
@@ -4227,7 +5169,8 @@ function minuteTick() {
   } else if (VIEW.tab === 'today') renderToday();
 }
 minuteTick();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) minuteTick(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; const n = readInbox(); if (n) { renderOutputs(); toast(`IntervalTimer: ${plural(n, 'session')} ticked off`); } minuteTick(); });
+addEventListener('storage', e => { if (e.key === FPP_INBOX && e.newValue) { const n = readInbox(); if (n) { renderOutputs(); toast(`IntervalTimer: ${plural(n, 'session')} ticked off`); } } });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.addEventListener('message', e => {
