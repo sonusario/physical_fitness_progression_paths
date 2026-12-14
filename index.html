@@ -13,8 +13,8 @@
 :root {
   --bg: #f4f6f8; --panel: #ffffff; --panel-2: #eef2f5; --line: #d6dde3; --text: #18222b; --muted: #5b6874;
   --accent: #127f74; --accent-ink: #ffffff; --accent-soft: #d8f0ec;
-  --E: #2f7fd1; --S: #c4542b; --P: #b98a00; --R: #7c4dc4;
-  --E-soft: #e1eefb; --S-soft: #fbe6de; --P-soft: #f8efcc; --R-soft: #ece4f8;
+  --E: #2f7fd1; --S: #c4542b; --P: #b98a00; --R: #b8417a;
+  --E-soft: #e1eefb; --S-soft: #fbe6de; --P-soft: #f8efcc; --R-soft: #f7e1ec;
   --good: #1f8a4c; --good-soft: #dcf2e4; --warn: #b26b00; --warn-soft: #fbeed6; --bad: #c2393b; --bad-soft: #fbe1e1;
   --shadow: 0 1px 2px rgba(16,32,43,.06), 0 2px 8px rgba(16,32,43,.05);
   color-scheme: light;
@@ -23,8 +23,8 @@
   :root:not([data-theme="light"]) {
     --bg: #0d151b; --panel: #15212a; --panel-2: #1b2933; --line: #2a3a46; --text: #e3eaf0; --muted: #94a3b0;
     --accent: #3cc3b2; --accent-ink: #062320; --accent-soft: #143a36;
-    --E: #6aaef5; --S: #f08a62; --P: #e3bb3c; --R: #b391f0;
-    --E-soft: #173049; --S-soft: #45261b; --P-soft: #3d3313; --R-soft: #2d2445;
+    --E: #6aaef5; --S: #f08a62; --P: #e3bb3c; --R: #e984b3;
+    --E-soft: #173049; --S-soft: #45261b; --P-soft: #3d3313; --R-soft: #42202f;
     --good: #4fd08a; --good-soft: #163a27; --warn: #f0b350; --warn-soft: #3d2f15; --bad: #f07a7c; --bad-soft: #452022;
     --shadow: none; color-scheme: dark;
   }
@@ -32,8 +32,8 @@
 :root[data-theme="dark"] {
   --bg: #0d151b; --panel: #15212a; --panel-2: #1b2933; --line: #2a3a46; --text: #e3eaf0; --muted: #94a3b0;
   --accent: #3cc3b2; --accent-ink: #062320; --accent-soft: #143a36;
-  --E: #6aaef5; --S: #f08a62; --P: #e3bb3c; --R: #b391f0;
-  --E-soft: #173049; --S-soft: #45261b; --P-soft: #3d3313; --R-soft: #2d2445;
+  --E: #6aaef5; --S: #f08a62; --P: #e3bb3c; --R: #e984b3;
+  --E-soft: #173049; --S-soft: #45261b; --P-soft: #3d3313; --R-soft: #42202f;
   --good: #4fd08a; --good-soft: #163a27; --warn: #f0b350; --warn-soft: #3d2f15; --bad: #f07a7c; --bad-soft: #452022;
   --shadow: none; color-scheme: dark;
 }
@@ -85,10 +85,13 @@ main { grid-area: main; min-height: 0; min-width: 0; padding: 10px 16px; max-wid
 @media (min-width: 860px) { .narrow-only { display: none !important; } }
 .panel { display: none; height: 100%; min-height: 0; flex-direction: column; gap: 8px; }
 .panel.on { display: flex; }
-.subtabs { display: flex; gap: 4px; flex: none; overflow-x: auto; scrollbar-width: none; }
+.subtabs { display: flex; gap: 18px; flex: none; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.subtabs button { flex: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); padding: 4px 0 7px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.subtabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.subtabs .back { color: var(--accent); }
+.subtabs[hidden] { display: none; }
 .subtabs::-webkit-scrollbar { display: none; }
-.subtabs button, .pills button { flex: none; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.subtabs button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pills button { flex: none; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .pills { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
 .pills button { background: var(--panel-2); padding: 3px 10px; }
 .pills button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -115,15 +118,15 @@ input[type="range"] { padding: 0; accent-color: var(--accent); background: trans
 .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.sm { padding: 3px 9px; font-size: 13px; }
 .btn:disabled { opacity: .5; cursor: default; }
-.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .q-E { color: var(--E); } .q-S { color: var(--S); } .q-P { color: var(--P); } .q-R { color: var(--R); }
-.chip.E { background: var(--E-soft); color: var(--E); border-color: transparent; }
-.chip.S { background: var(--S-soft); color: var(--S); border-color: transparent; }
-.chip.P { background: var(--P-soft); color: var(--P); border-color: transparent; }
-.chip.R { background: var(--R-soft); color: var(--R); border-color: transparent; }
-.chip.good { background: var(--good-soft); color: var(--good); border-color: transparent; }
-.chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
-.chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.E { color: var(--E); }
+.chip.S { color: var(--S); }
+.chip.P { color: var(--P); }
+.chip.R { color: var(--R); }
+.chip.good { color: var(--good); }
+.chip.warn { color: var(--warn); }
+.chip.bad { color: var(--bad); }
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .days label { display: flex; flex-direction: column; align-items: center; font-size: 12px; padding: 4px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); cursor: pointer; }
 .days label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
@@ -143,15 +146,15 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.note { background: var(--panel-2); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin: 6px 0; }
-.note.warn { background: var(--warn-soft); } .note.bad { background: var(--bad-soft); } .note.good { background: var(--good-soft); }
+.note { border-left: 3px solid var(--line); padding: 2px 0 2px 10px; font-size: 13px; margin: 8px 0; }
+.note.warn { border-left-color: var(--warn); } .note.bad { border-left-color: var(--bad); } .note.good { border-left-color: var(--good); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin-bottom: 8px; }
-.kpi { background: var(--panel-2); border-radius: 10px; padding: 6px 10px; }
+.kpi { padding: 2px 0; }
 .kpi b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .kpi span { font-size: 12px; color: var(--muted); }
 
 /* ---------- Today ---------- */
-.today { height: 100%; display: grid; gap: 8px 10px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.today { flex: 1; min-height: 0; display: grid; gap: 8px 10px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .today > * { min-width: 0; }
 .ready { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .ready .q { font-weight: 700; margin-right: 2px; }
@@ -162,7 +165,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 .sesswrap { min-height: 0; display: flex; flex-direction: column; }
 .sesscard { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 .sess-head { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
-.sess-head .eyebrow { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.sess-head .eyebrow { font-size: 13px; font-weight: 500; color: var(--muted); }
 .sess-head h2 { font-size: 20px; margin: 2px 0 4px; }
 .sess-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px; }
 .sess-foot { padding: 8px 14px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -181,7 +184,7 @@ details.blk li .dose { color: var(--muted); }
 details.blk li details > div { padding: 0 0 4px 14px; color: var(--muted); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tile { text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 12px; padding: 8px 12px; font: inherit; cursor: pointer; box-shadow: var(--shadow); min-width: 0; }
-.tile .t { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; display: flex; justify-content: space-between; }
+.tile .t { font-size: 13px; font-weight: 500; color: var(--muted); display: flex; justify-content: space-between; }
 .tile b { display: block; font-size: 20px; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .tile span.s { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dots { display: flex; gap: 4px; margin: 5px 0 3px; }
@@ -395,7 +398,27 @@ input[type=checkbox] { accent-color: var(--accent); }
 .toast { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: calc(100vw - 32px); }
 .update-bar { position: fixed; left: 16px; right: 16px; bottom: 70px; z-index: 40; display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; }
 .disclaimer { font-size: 12px; color: var(--muted); }
-.live { font-size: 13px; color: var(--muted); display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: center; flex: none; }
+.live { font-size: 13px; color: var(--muted); flex: none; margin: 0; }
+.live b { font-weight: 600; }
+.welcome { margin: 0 0 12px; }
+/* Setup: a list of sections. Phones open one section at a time from the list;
+   wide screens keep the list on the left. */
+.seclist { display: flex; flex-direction: column; }
+.secrow { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; padding: 12px 2px; cursor: pointer; }
+.secrow span { flex: 1; min-width: 0; }
+.secrow small { color: var(--muted); font-weight: 500; font-size: 13px; }
+@media (min-width: 860px) {
+  #setup.panel.on { display: grid; grid-template-columns: 190px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 24px; }
+  #setupTabs { grid-row: 1 / 3; flex-direction: column; gap: 0; border-bottom: 0; border-right: 1px solid var(--line); overflow-y: auto; }
+  #setupTabs button { text-align: left; padding: 7px 12px 7px 0; margin: 0 -1px 0 0; border-bottom: 0; border-right: 2px solid transparent; }
+  #setupTabs button.on { border-right-color: var(--accent); }
+}
+/* Phones: sections sit flat on the page, split by dividers. */
+@media (max-width: 859px) {
+  body { background: var(--panel); }
+  .pane .card { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 12px 0; }
+  .pane .card + .card { margin-top: 0; }
+}
 @media (max-width: 560px) { .grid3 { grid-template-columns: 1fr 1fr; } }
 @media print { body { overflow: visible; } .shell { display: block; height: auto; } header.top, nav.main, .subtabs, .tools { display: none !important; } .pane { overflow: visible; } }
 </style>
@@ -409,8 +432,6 @@ input[type=checkbox] { accent-color: var(--accent); }
   </header>
   <nav class="main" role="tablist" id="tabs">
     <button data-tab="today" role="tab">Today</button>
-    <button data-tab="day" role="tab">Day</button>
-    <button data-tab="week" role="tab">Week</button>
     <button data-tab="paths" role="tab">Paths</button>
     <button data-tab="fuel" role="tab">Fuel</button>
     <button data-tab="recover" role="tab">Recover</button>
@@ -434,7 +455,7 @@ input[type=checkbox] { accent-color: var(--accent); }
   <h2 id="aboutTitle">About Fitness Progression Paths</h2>
   <p>A training calculator for building endurance, strength and power toward an elite level without carrying mass you don't need. Everything you enter stays in this browser.</p>
   <p class="small">It is an educational planner, not medical advice. Get a professional assessment for pain, a recent injury, or a health condition before you train hard.</p>
-  <p><a href="https://github.com/sonusario/physical_fitness_progression_paths" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://sonusario.github.io/">More projects</a> · <a href="https://sonusario.github.io/IntervalTimer/" target="_blank" rel="noopener">IntervalTimer</a> · Build <span id="buildNo"></span></p>
+  <p><a href="https://github.com/sonusario/physical_fitness_progression_paths" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://sonusario.github.io/">More projects</a> · <a href="https://sonusario.github.io/IntervalTimer/" target="_blank" rel="noopener">IntervalTimer</a> · Version <span id="buildNo"></span></p>
   <div class="upd-row"><button class="btn sm" id="updCheck">Check for update</button><button class="btn sm" id="updReload" title="Fetch the latest files and reload">Reload</button><span class="small muted" id="updMsg" role="status"></span></div>
   <h3>Changes</h3>
   <ul class="about-log" id="aboutLog"><li class="muted">Loading changes…</li></ul>
@@ -448,7 +469,7 @@ input[type=checkbox] { accent-color: var(--accent); }
 <input type="file" id="filePick" accept="application/json,.json" hidden>
 <script>
 'use strict';
-const APP_BUILD = '3.0.1 (2026.12.14)';
+const APP_BUILD = '3.1 (2026.12.14)';
 const REPO = 'sonusario/physical_fitness_progression_paths';
 
 // =============================================================================
@@ -3759,6 +3780,16 @@ function updateDial() {
   dial.setAttribute('aria-valuetext', `${h12}:${mm} ${t.h >= 12 ? 'PM' : 'AM'}`);
 }
 function field(label, control, hint) { return `<label class="f"><span class="l">${label}</span>${control}${hint ? `<span class="small muted">${hint}</span>` : ''}</label>`; }
+/* Day lives under Today and Week under Paths: their panels stay, the bottom bar
+   shows the parent, and one row of tabs covers both. */
+const NAV_OF = { day: 'today', week: 'paths' };
+const TAB_GROUPS = {
+  today: [['today', '', 'Today'], ['day', 'line', 'Timeline'], ['day', 'export', 'Export day']],
+  paths: [['paths', 'rail', 'Railroad'], ['paths', 'stages', 'Stages'], ['paths', 'gates', 'Gates'], ['paths', 'loops', 'Loops'], ['week', 'day', 'Week'], ['week', 'overview', 'Week overview'], ['week', 'muscles', 'Muscles'], ['week', 'export', 'Export week']]
+};
+function groupTabs(group) {
+  return TAB_GROUPS[group].map(([t, sub, label]) => `<button data-go="${t}:${sub}" class="${VIEW.tab === t && (!sub || VIEW.sub[t] === sub) ? 'on' : ''}">${label}</button>`).join('');
+}
 function subtabs(tab, list) { $(tab + 'Tabs').innerHTML = list.map(([id, t]) => `<button data-sub="${tab}:${id}" class="${VIEW.sub[tab] === id ? 'on' : ''}">${t}</button>`).join(''); }
 function pills(attr, list, cur) { return `<div class="pills">${list.map(([id, t, cls]) => `<button data-${attr}="${id}" class="${cls || ''} ${String(cur) === String(id) ? 'on' : ''}">${t}</button>`).join('')}</div>`; }
 const qPills = () => pills('q', ['E', 'S', 'P', 'R'].map(q => [q, `${Q[q]} · ${M.stage[q]}`, q]), VIEW.q);
@@ -3858,11 +3889,11 @@ function renderToday() {
       <div class="sess-body" style="padding:12px 14px"><p>No training today. A walk and ten minutes of mobility are fine. Eat to your targets and get your sleep.</p>
       ${nxt ? `<p class="muted">Next up, ${DAYS_LONG[nxt.idx]}: <b>${esc(nxt.sessions.map(s => s.title).join(' and '))}</b> (${nxt.sessions.reduce((a, s) => a + s.minutes, 0)} min).</p>` : ''}</div></div>`;
   }
-  $('today').innerHTML = `<div class="today">
+  $('today').innerHTML = `<div class="subtabs" id="todayTabs">${groupTabs('today')}</div><div class="today">
     <div class="ready"><span class="q">Today I feel</span>
       ${[['good', 'Ready'], ['warn', 'So-so'], ['bad', 'Rough']].map(([k, t]) => `<button class="lv ${k} ${lv === k ? 'on' : ''}" data-act="quick" data-lv="${k}">${t}</button>`).join('')}
-      <button class="btn sm" data-act="ciOpen" title="Log sleep, soreness, energy, stress and resting heart rate">✎ ${ci && !ci.quick ? 'Edit check-in data' : 'Enter check-in data'}</button>
-      <button class="btn sm" data-act="runDay" title="Follow today on a clock and tick things off">⏱ Day clock</button>
+      <button class="btn sm" data-act="ciOpen" title="Log sleep, soreness, energy, stress and resting heart rate">${ci && !ci.quick ? 'Edit check-in data' : 'Enter check-in data'}</button>
+      <button class="btn sm" data-act="runDay" title="Follow today on a clock and tick things off">Day clock</button>
       ${r && r.reasons.length ? `<span class="small muted">${esc(r.reasons.join(', '))}</span>` : ''}</div>
     ${nowbar}
     <div class="sesswrap">${m.notStarted ? '' : missedCard(m) + kitBar(day)}${main}</div>
@@ -3908,7 +3939,7 @@ function evBody(x) {
 function renderDay() {
   const sub = VIEW.sub.day;
   if (VIEW.sub.day === 'desk') VIEW.sub.day = 'line';
-  subtabs('day', [['line', 'Timeline'], ['export', 'Export']]);
+  $('dayTabs').innerHTML = groupTabs('today');
   const { m, plan, d, isToday, tl } = dayCtx();
   const date = dateOf(plan.wk.no, d.idx);
   const head = `<div class="row" style="margin-bottom:6px"><b>${DAYS_LONG[d.idx]} ${shortDate(date)}</b><span class="small muted">week ${plan.wk.no}${P.desk && P.workDays.includes(d.idx) ? ' · work day' : ''}</span></div>${dayBar(plan)}`;
@@ -3955,7 +3986,7 @@ function weekNav(wk) {
 }
 function renderWeek() {
   const m = M, plan = PLAN, wk = plan.wk, sub = VIEW.sub.week;
-  subtabs('week', [['day', 'Day'], ['overview', 'Overview'], ['muscles', 'Muscles'], ['export', 'Export']]);
+  $('weekTabs').innerHTML = groupTabs('paths');
   let h = '';
   if (sub === 'day') {
     const d = plan.days[VIEW.day];
@@ -4098,7 +4129,7 @@ function ringSVG(segs, cur, label, colors) {
 }
 function renderPaths() {
   const m = M, sub = VIEW.sub.paths;
-  subtabs('paths', [['rail', 'Railroad'], ['stages', 'Stages'], ['gates', 'Gates'], ['loops', 'Loops']]);
+  $('pathsTabs').innerHTML = groupTabs('paths');
   let h = '';
   if (sub === 'rail') {
     if (!VIEW.rail || (VIEW.rail[0] === 'X' && !m.inj.list.some(i => 'X' + i.id === VIEW.rail.split(':')[0]))) { const q = ['E', 'S', 'P'].sort((a, b) => m.emph[b] - m.emph[a])[0]; VIEW.rail = `${q}:${m.stage[q]}`; }
@@ -4643,10 +4674,20 @@ function kitSetup() {
 function renderSetup() {
   const m = M, a = ATHLETE[P.athlete], e = emphasis(), sub = VIEW.sub.setup;
   const nInj = Object.keys(P.inj).length;
-  subtabs('setup', [['athlete', 'Athlete'], ['body', 'Body'], ['tests', 'Conditioning'], ['injuries', `Injuries${nInj ? ' · ' + nInj : ''}`], ['schedule', 'Schedule'], ['blocks', `Time blocks${P.blocks.length ? ' · ' + P.blocks.length : ''}`], ['family', `Family${P.fam.on ? ' · on' : ''}`], ['kit', `Kit${P.kits.length ? ' · ' + (P.kits.length + 1) : ''}`], ['desk', 'Desk routine'], ['health', `Health${P.meds.length ? ' · ' + P.meds.length : ''}`], ['data', 'Data']]);
+  const SECS = [['athlete', 'Athlete'], ['body', 'Body'], ['tests', 'Conditioning'], ['injuries', `Injuries${nInj ? ' · ' + nInj : ''}`], ['schedule', 'Schedule'], ['blocks', `Time blocks${P.blocks.length ? ' · ' + P.blocks.length : ''}`], ['family', `Family${P.fam.on ? ' · on' : ''}`], ['kit', `Kit${P.kits.length ? ' · ' + (P.kits.length + 1) : ''}`], ['desk', 'Desk routine'], ['health', `Health${P.meds.length ? ' · ' + P.meds.length : ''}`], ['data', 'Data']];
+  // Phones show the list of sections first, then one section with a way back.
+  const narrow = matchMedia('(max-width: 859px)').matches;
+  const listOnly = narrow && VIEW.setupList && !(FIRST_RUN && !VIEW.started);
+  if (!narrow) subtabs('setup', SECS);
+  else $('setupTabs').innerHTML = listOnly ? '' : `<button class="back" data-go="setup:">‹ All settings</button><button class="on">${SECS.find(x => x[0] === sub)?.[1] || ''}</button>`;
+  $('setupTabs').hidden = listOnly;
+  if (listOnly) {
+    $('setupPane').innerHTML = `<div class="seclist">${SECS.map(([id, t]) => { const [name, n] = t.split(' · '); return `<button class="secrow" data-sub="setup:${id}"><span>${name}</span>${n ? `<small>${n}</small>` : ''}<small>›</small></button>`; }).join('')}</div>`;
+    return;
+  }
   let h = '';
   if (sub === 'athlete') {
-    h = `${FIRST_RUN && !VIEW.started ? `<div class="card note good" style="margin:0 0 10px"><b>Welcome.</b> Pick your athlete type and a quick start. Everything else has sensible defaults you can refine later. <button class="btn sm pri" data-act="start">Show my plan</button></div>` : ''}
+    h = `${FIRST_RUN && !VIEW.started ? `<p class="welcome"><b>Welcome.</b> Pick your athlete type and a quick start. Everything else has sensible defaults you can refine later. <button class="btn sm pri" data-act="start">Show my plan</button></p>` : ''}
       <div class="cols two"><div class="card">
         ${field('Athlete type', sel('athlete', ATHLETES.map(x => [x.id, x.name]), P.athlete))}<p class="small muted">${esc(a.note)}</p>
         ${field('Quick start', sel('quick', QUICK.map(x => [x.id, x.name]), ''), 'Sets schedule, equipment and experience in one go.')}
@@ -4742,8 +4783,7 @@ function planStartText(m) {
 }
 function renderLive() {
   const m = M, plan = todayPlan(), d = plan.days[m.todayIdx], L = PLAN.days.map(dayLoad);
-  $('setupLive').innerHTML = `<span>Your plan now:</span>${['E', 'S', 'P', 'R'].map(q => `<span class="chip ${q}">${Q[q]} ${m.stage[q]}</span>`).join('')}
-    <span>${Math.round(L.reduce((a, x) => a + x.total, 0) / 6) / 10} h a week</span><span>Today: ${d.sessions.length ? esc(d.sessions.map(s => s.title).join(' and ')) : 'rest'}</span><span>${fuelFor(d, m).kcal} kcal</span>`;
+  $('setupLive').innerHTML = `Your plan now: ${['E', 'S', 'P', 'R'].map(q => `<b class="q-${q}">${Q[q]} ${m.stage[q]}</b>`).join(', ')}, ${Math.round(L.reduce((a, x) => a + x.total, 0) / 6) / 10} h a week. Today: ${d.sessions.length ? esc(d.sessions.map(s => s.title).join(' and ')) : 'rest'}, ${fuelFor(d, m).kcal} kcal.`;
 }
 
 function setPath(k, raw, el) {
@@ -4826,10 +4866,14 @@ function renderAll() {
 function showTab(t, sub) {
   VIEW.tab = t;
   if (sub) VIEW.sub[t] = sub;
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  const nav = NAV_OF[t] || t;
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === nav)));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === t));
   if (t === 'day') VIEW.scrollNow = true;
-  if (sub) renderAll();
+  // The Setup button goes back to the list of sections on phones.
+  if (t === 'setup') VIEW.setupList = !sub;
+  if (sub || t === 'setup') renderAll();
+  else if (t === 'today' || t === 'paths') renderOutputs();
   else if (t === 'stats') renderStats();
   else if (t === 'day') renderDay();
 }
@@ -4871,7 +4915,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('click', e => {
   const t = e.target;
   const tab = t.closest('[data-tab]'); if (tab) return showTab(tab.dataset.tab);
-  const sb = t.closest('[data-sub]'); if (sb) { const [a, b] = sb.dataset.sub.split(':'); VIEW.sub[a] = b; return renderAll(); }
+  const sb = t.closest('[data-sub]'); if (sb) { const [a, b] = sb.dataset.sub.split(':'); VIEW.sub[a] = b; if (a === 'setup') VIEW.setupList = false; return renderAll(); }
   const go = t.closest('[data-go]'); if (go) { const [a, b] = go.dataset.go.split(':'); return showTab(a, b); }
   const q = t.closest('[data-q]'); if (q) { VIEW.q = q.dataset.q; return renderAll(); }
   const dy = t.closest('[data-day]'); if (dy) { VIEW.day = +dy.dataset.day; VIEW.sess = 0; return renderOutputs(); }
@@ -5034,7 +5078,7 @@ document.addEventListener('scroll', () => { tipEl?.remove(); tipEl = null; }, tr
 let wasNarrow = matchMedia('(max-width: 859px)').matches;
 let resizeT = 0;
 window.addEventListener('resize', () => {
-  const n = matchMedia('(max-width: 859px)').matches; if (n !== wasNarrow) { wasNarrow = n; renderPaths(); }
+  const n = matchMedia('(max-width: 859px)').matches; if (n !== wasNarrow) { wasNarrow = n; renderPaths(); renderSetup(); }
   clearTimeout(resizeT); resizeT = setTimeout(() => { if (VIEW.tab === 'stats') renderStats(); }, 150);
 });
 
@@ -5102,8 +5146,8 @@ function wireUpdateButtons(o) {
         const m = o.buildRe.exec(await res.text());
         if (m) { name = m[1]; newer = newer || m[1] !== o.build; }
       } else if (live && mine && live - mine > 1000) newer = true;
-      if (newer) { say((name ? `Build ${name}` : 'A newer version') + ' is ready. Reload to start using it.'); offer(true); }
-      else { say('Up to date' + (o.build ? ` · build ${o.build}` : live ? ` · published ${day(live)}` : '') + '.'); offer(false); }
+      if (newer) { say((name ? `Version ${name}` : 'A newer version') + ' is ready. Reload to start using it.'); offer(true); }
+      else { say('Up to date' + (o.build ? ` · version ${o.build}` : live ? ` · published ${day(live)}` : '') + '.'); offer(false); }
     } catch (e) {
       say("Couldn't reach the site. Try again when online.");
     }
