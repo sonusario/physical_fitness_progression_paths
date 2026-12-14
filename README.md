@@ -18,10 +18,13 @@ It is a single-file progressive web app with no build step, and it works offline
 - **Conditioning.** Your training age, plus your latest test results. These include a 5 km run, bike FTP, 400 m swim, 2 km erg, 30-15 IFT, squat and trap-bar 1RM, pull-ups, push-ups, single-leg squats, broad jump, CMJ, 20 m sprint, calf raises, side plank and single-leg bridge. Results set your stage on each path, or you can set a stage yourself.
 - **Injuries and weak areas.** 34 conditions grouped by body region: foot and ankle, lower leg, knee, hip and thigh, core and back, shoulder and arm, neck and head. Each is marked as fine, weak, recovering or painful now, with a rehab phase for recovering areas. They range from tendon and muscle strains to stiff ankles, bone stress injuries, knee ligament and meniscus returns, sciatica, shoulder instability, finger pulleys and a graded return after concussion.
 - **Split abs (diastasis recti).** Under Core and back. Gap width, timing (including postpartum), doming on effort and pelvic floor symptoms place you in one of three phases (Reconnect, Rebuild, Reload), swap out planks, rollouts and hollow holds until you are ready for them, and switch to low-impact work where needed.
-- **Schedule.** Training days, session length, whether two sessions a day are possible, usual start time, wake time, sleep target, meals a day, equipment and pull-up bar, eating style, and the plan start date. Times use a picker (hour, AM or PM, minutes in fives) or 15-minute steps either side. The plan start sets week 1 (weeks run Monday to Sunday), so it decides which week, block and gate week today falls in; a future start shows a preview until then.
+- **Schedule.** Training days, session length, whether two sessions a day are possible, usual start time, wake time, sleep target, meals a day, equipment and pull-up bar, eating style, and the plan start date. Times use a picker (hour, AM or PM, minutes in fives) or 15-minute steps either side. The plan can start on any day of the week: week 1 begins on the start date and every week runs seven days from that weekday. A future start shows a preview until then.
+- **Time blocks.** Anything else that takes your time (a commute, a class, appointments), weekly or on one date. Training moves to the nearest free window around them, meals move to just after, and focus blocks fill only what is left.
+- **Family.** Children's ages, school days and times, travel, family dinner, and whether a partner shares the load. The app fills the Day timeline with school mornings, pick-ups, homework (about 10 minutes per grade), bath and bedtime (from the AASM's sleep-by-age ranges), chores and house maintenance spread over the lightest days, teaching a chore or life skill for each child's age, and active time together. Each job can be yours, shared (every other day or week), or off, with its minutes and start time adjustable. Kids' plates come from the main dish (the plain parts set aside before seasoning, at their portion) or as their own dish, with lunchbox and snack ideas and their own allergy list. Easy sessions get family versions (they bike while you run, stroller runs, playground training).
+- **Kits.** The equipment of each place you train (gym, travel). Pick a kit per weekday or switch today's on Today; each session is built for its kit, and strength exercises list what to do with your other kits.
 - **Work day.** Work days, hours, a focus-and-break rhythm (25/5, 50/10, 90/15, or a short break every 30 minutes) and whether you have a standing desk.
 - **Foods to leave out.** Whole groups (fish and seafood, dairy, gluten and more) or single foods.
-- **Health.** Regular medicines, for general cautions where they meet caffeine, food or training.
+- **Health.** Regular medicines, including stimulant and non-stimulant ADHD medicines (atomoxetine, viloxazine, guanfacine or clonidine, bupropion), for general cautions where they meet caffeine, food or training.
 - **Quick starts.** Fill several of these at once (new to training, returning, busy, committed, full-time, masters).
 
 ## Layout
@@ -40,11 +43,13 @@ A first visit opens **Setup** with the athlete type and quick start. Every later
   - Timeline: wake-up, training, meal prep, meals, focus blocks, moving breaks and wind-down, with now highlighted. A session soon after waking gets a quick bite first and breakfast after, so nothing is ever scheduled before you wake.
   - Desk routine: breaks rotate through eyes, neck, upper back, wrists, hips and legs, include a walk when long enough, add short exercise snacks on easier days, and skip anything that strains an injury.
   - Export: the whole day as one IntervalTimer routine (the session comes along as a subroutine, and every prep step and break exercise is its own interval), as a text plan with doses, ingredients and prep steps, as calendar events (.ics), or printed.
+- **Clock.** ▶ Start on any session runs it here as an interval clock: a ring counts down each step, sets of reps wait for a tap, an easier version or another kit's exercise can be picked on the spot, and each interval is ticked off as it is finished (tick or untick any by hand). Finishing ticks the session done. The Day clock follows the whole day by the time of day, with a checkbox for every meal, job and break.
+- **Missed sessions.** Once you tick sessions, missed ones are noticed. Within the week, a missed hard session can move to a training day with no hard day beside it (never two moved sessions on one day), and easy ones are let go. After ten days or more without training, repeat the week you last trained from today; after four weeks or more, restart that block with a lighter first week.
 - **Week.** One day at a time, with a day bar to move around.
   - Weeks 1 to 3 of each block build. Week 4 unloads and holds the gate tests.
   - Overview lists the whole week and lets you swap days.
   - Muscles checks that every major muscle group gets work.
-  - Export downloads sessions as routine files for [IntervalTimer](https://sonusario.github.io/IntervalTimer/) (Settings → Import routines). Timed steps cover warm-ups, intervals and rests, sets of reps wait for a tap, and easier versions come along as variants.
+  - Export sends sessions straight to [IntervalTimer](https://sonusario.github.io/IntervalTimer/) on the same site (it offers to import them when it opens), or saves files (Settings → Import routines). Names use week, session and day numbers (W2 S3, W2 D4) rather than weekdays or dates, so they fit whichever day you start. Running one to the end in IntervalTimer ticks the session off here. Timed steps cover warm-ups, intervals and rests, sets of reps wait for a tap, and easier versions come along as variants.
 - **Paths.**
   - Railroad: a directed graph of the four lines (Endurance, Strength, Power, Resilience), six stations each, from You to Elite. Diamonds are gate tests. Dashed arrows show that each Power station needs the Strength and Resilience station before it. Rehab paths are sidings that rejoin the Resilience line. Tap a station for its focus and gate.
   - Stages: the focus, gate and usual time for each stage.
@@ -76,6 +81,7 @@ Medicine notes are general information about well-known interactions, not a comp
 
 - `index.html`: the whole app.
 - `sw.js`: the service worker, for offline use and update notices.
+- `tests/`: reference models of the clock and missed-session state machines, and a Playwright run that checks the app against them plus scheduling invariants (`node tests/run.js`).
 - `manifest.webmanifest`, `icon.svg`, `icon-192.png`, `icon-512.png`: install metadata and icons.
 
 Part of [Sonusario's Selects](https://sonusario.github.io/).
