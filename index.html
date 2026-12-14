@@ -57,7 +57,10 @@ ul { margin: 0 0 8px; padding-left: 18px; }
 .small { font-size: 13px; }
 
 /* ---------- Shell: one screen, no page scrolling ---------- */
-.shell { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "main" "nav"; }
+/* Pinned to the window's edges rather than sized with 100dvh: after a reload,
+   an installed copy on Android could keep a stale 100dvh until the phone was
+   rotated, which pushed the bottom bar off screen. */
+.shell { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "main" "nav"; }
 header.top { grid-area: head; display: flex; align-items: center; gap: 8px; padding: 6px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
 header.top img { width: 26px; height: 26px; }
 header.top h1 { font-size: 16px; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -335,7 +338,7 @@ dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--p
 dialog::backdrop { background: rgba(0,0,0,.45); }
 
 /* Interval clock */
-dialog.clock { max-width: none; width: min(1000px, 100vw); height: min(720px, 100dvh); max-height: 100dvh; padding: 0; }
+dialog.clock { max-width: none; width: min(1000px, 100%); height: min(720px, 100%); max-height: 100%; padding: 0; }
 dialog.clock[open] { display: flex; flex-direction: column; }
 #clkBody { display: flex; flex-direction: column; min-height: 0; flex: 1; padding: 12px 14px; gap: 10px; }
 .clk-head { display: flex; align-items: center; gap: 10px; flex: none; }
@@ -445,7 +448,7 @@ input[type=checkbox] { accent-color: var(--accent); }
 <input type="file" id="filePick" accept="application/json,.json" hidden>
 <script>
 'use strict';
-const APP_BUILD = '3.0 (2026.12.14)';
+const APP_BUILD = '3.0.1 (2026.12.14)';
 const REPO = 'sonusario/physical_fitness_progression_paths';
 
 // =============================================================================
