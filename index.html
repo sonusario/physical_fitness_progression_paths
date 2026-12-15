@@ -369,10 +369,24 @@ input[type=checkbox] { accent-color: var(--accent); }
 .clk-list input, .donebox input { width: 18px; height: 18px; }
 .donebox { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
 .kidn { border-left: 3px solid var(--P); background: color-mix(in srgb, var(--P) 12%, transparent); border-radius: 6px; padding: 6px 8px; margin: 4px 0; font-size: 13px; }
-.missed { border-left: 3px solid var(--warn); }
-.missed .mrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; }
-.missed .mrow:first-of-type { border-top: 0; }
-.missed .mrow span { flex: 1; min-width: 160px; }
+/* One quiet line where a warning used to be; the full text lives on a Warnings tab. */
+.warnline { display: flex; align-items: baseline; gap: 6px; width: 100%; min-width: 0; text-align: left; border: 0; border-left: 3px solid var(--warn); background: none; color: var(--text); padding: 2px 0 2px 8px; margin: 4px 0; font: inherit; font-size: 13px; cursor: pointer; }
+.warnline b { color: var(--warn); flex: none; }
+.warnline span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.warnline small { flex: none; color: var(--accent); font-weight: 600; }
+.today .sesswrap > .warnline { flex: none; margin: 0 0 6px; }
+.daystep { display: flex; align-items: stretch; flex: none; }
+.subtabs .daystep button.step { padding: 4px 7px 7px; color: var(--muted); font-size: 16px; line-height: 1; }
+.subtabs .daystep button.step:disabled { opacity: .35; cursor: default; }
+.subtabs .daystep button.step:hover:not(:disabled) { color: var(--text); }
+.wsec + .wsec { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+.wsec h3 { margin: 0 0 4px; font-size: 15px; }
+.wsec h4 { margin: 8px 0 2px; font-size: 13px; }
+.wsec .note { margin: 4px 0; }
+.wsec .where { color: var(--muted); font-size: 12px; }
+.wsec .mrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.wsec .mrow:first-of-type { border-top: 0; }
+.wsec .mrow span { flex: 1; min-width: 160px; }
 .kitbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 .kitbar .pills { margin: 0; }
 .daybar button .ok { color: var(--good); font-weight: 700; }
@@ -469,7 +483,7 @@ input[type=checkbox] { accent-color: var(--accent); }
 <input type="file" id="filePick" accept="application/json,.json" hidden>
 <script>
 'use strict';
-const APP_BUILD = '3.1 (2026.12.14)';
+const APP_BUILD = '3.2 (2026.12.15)';
 const REPO = 'sonusario/physical_fitness_progression_paths';
 
 // =============================================================================
@@ -2835,6 +2849,24 @@ function sessionMedNotes(s) {
   return out;
 }
 const medHTML = list => list.map(n => `<div class="medn"><b>${esc(n.name)}:</b> ${esc(n.text)}</div>`).join('');
+// Medicine notes for a day's meals, each saying which meals and foods it is about.
+function mealMedNotes(meals) {
+  return medFoodNotes(meals.flatMap(ml => ml.items.map(it => it.id))).map(n => ({ ...n, where: meals.filter(ml => ml.items.some(it => n.foods.includes(it.id))).map(ml => `${ml.name.replace(/ \(.*/, '')} (${ml.items.filter(it => n.foods.includes(it.id)).map(it => FOOD[it.id].name.toLowerCase()).join(', ')})`).join(', ') }));
+}
+// What the Fuel tab warns about for one day: low energy availability and medicine notes.
+function fuelWarnings(d, f) {
+  const out = { low: f.ea < 30, groups: [] };
+  if (!P.meds.length) return out;
+  const meals = dayTimeline(d, M, d.sessions).meals;
+  const longest = Math.max(0, ...d.sessions.flatMap(s => s.blocks.filter(b => b.kind === 'E').map(b => b.minutes)));
+  const eat = [...medNotes('fuel'), ...(longest >= 75 ? medNotes('long') : [])];
+  if (eat.length) out.groups.push({ title: 'Eating and drinking enough', notes: eat });
+  const food = mealMedNotes(meals);
+  if (food.length) out.groups.push({ title: 'With your meals', notes: food });
+  if (medNotes('caffeine').length) out.groups.push({ title: 'Caffeine', notes: medNotes('caffeine') });
+  if (medNotes('supp').length) out.groups.push({ title: 'Supplements', notes: medNotes('supp') });
+  return out;
+}
 
 // =============================================================================
 // Life around training: time blocks, family, kit, and sessions done or missed
@@ -3784,11 +3816,77 @@ function field(label, control, hint) { return `<label class="f"><span class="l">
    shows the parent, and one row of tabs covers both. */
 const NAV_OF = { day: 'today', week: 'paths' };
 const TAB_GROUPS = {
-  today: [['today', '', 'Today'], ['day', 'line', 'Timeline'], ['day', 'export', 'Export day']],
+  today: [['today', '', 'Today'], ['day', 'line', 'Timeline'], ['day', 'export', 'Export day'], ['day', 'warn', 'Warnings']],
   paths: [['paths', 'rail', 'Railroad'], ['paths', 'stages', 'Stages'], ['paths', 'gates', 'Gates'], ['paths', 'loops', 'Loops'], ['week', 'day', 'Week'], ['week', 'overview', 'Week overview'], ['week', 'muscles', 'Muscles'], ['week', 'export', 'Export week']]
 };
 function groupTabs(group) {
-  return TAB_GROUPS[group].map(([t, sub, label]) => `<button data-go="${t}:${sub}" class="${VIEW.tab === t && (!sub || VIEW.sub[t] === sub) ? 'on' : ''}">${label}</button>`).join('');
+  return TAB_GROUPS[group].map(([t, sub, label]) => {
+    const on = VIEW.tab === t && (!sub || VIEW.sub[t] === sub);
+    if (group === 'today' && t === 'today') {
+      // The first tab names the day the group shows, with arrows to step a day either way.
+      return `<span class="daystep"><button class="step" data-act="dayPrev" aria-label="Previous day"${canStepBack() ? '' : ' disabled'}>‹</button><button data-go="today:" class="${on ? 'on' : ''}">${esc(dayName(viewIso()))}</button><button class="step" data-act="dayNext" aria-label="Next day">›</button></span>`;
+    }
+    if (sub === 'warn') {
+      const n = group === 'today' ? dayWarnings(viewIso()).n : 0;
+      if (!n && !on) return '';
+      return `<button data-go="${t}:${sub}" class="${on ? 'on' : ''}">${label}${n ? ' · ' + n : ''}</button>`;
+    }
+    return `<button data-go="${t}:${sub}" class="${on ? 'on' : ''}">${label}</button>`;
+  }).join('');
+}
+// ---------- The day the Today group shows ----------
+// VIEW.vDate is null for today, or the date you stepped to with the arrows.
+const viewIso = () => VIEW.vDate || isoDate(new Date());
+function dayName(iso) {
+  const n = daysBetween(isoDate(new Date()), iso), x = parseDate(iso);
+  return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : `${DAYS[(x.getDay() + 6) % 7]} ${shortDate(x)}`;
+}
+// Stepping back stops at the plan's first day (or today, if the plan starts later).
+function canStepBack() { const prev = addDays(viewIso(), -1), first = isoDate(M.planStart), today = isoDate(new Date()); return prev >= (first < today ? first : today); }
+function setViewDate(iso) {
+  VIEW.vDate = iso === isoDate(new Date()) ? null : iso;
+  VIEW.sess = 0; syncViewDay();
+}
+// Timeline and Export day follow the same day as Today.
+function syncViewDay() {
+  if (!VIEW.vDate) { VIEW.week = M.todayWeek; VIEW.day = M.todayIdx; return; }
+  const w = weekOfDate(VIEW.vDate);
+  if (w >= 1) { VIEW.week = w; VIEW.day = (parseDate(VIEW.vDate).getDay() + 6) % 7; }
+}
+// A short line that stands in for warnings, linking to where they are written out.
+function warnLine(notes, go, iso) {
+  if (!notes.length) return '';
+  const names = [...new Set(notes.map(n => n.name.replace(/ \(.*/, '')))];
+  return `<button class="warnline" data-go="${go}"${iso ? ` data-vdate="${iso}"` : ''}><b>${notes.length === 1 ? 'Medicine note' : plural(notes.length, 'medicine note')}</b><span>${esc(names.join(', '))}</span><small>Read ›</small></button>`;
+}
+const uniqNotes = list => { const seen = new Set(); return list.filter(n => { const k = n.name + '|' + n.text; if (seen.has(k)) return false; seen.add(k); return true; }); };
+// Everything worth a warning on one day: missed sessions (today only) and medicine notes.
+function dayWarnings(iso) {
+  const isToday = iso === isoDate(new Date()), out = { missed: null, nMissed: 0, groups: [], n: 0 };
+  if (isToday && !M.notStarted) {
+    const a = missedAdvice(M);
+    if (a) { out.missed = a; out.nMissed = a.missed ? a.missed.length : a.list.length + a.older.length; }
+  }
+  if (P.meds.length && weekOfDate(iso) >= 1 && !(isToday && M.notStarted)) {
+    const ctx = isToday ? dayCtxToday() : (() => { const d = dayOfDate(iso); return d ? { d, sessions: d.sessions, tl: dayTimeline(d, M, d.sessions) } : null; })();
+    if (ctx) {
+      for (const s of ctx.sessions) { const notes = uniqNotes(sessionMedNotes(s)); if (notes.length) out.groups.push({ title: `During ${s.title}`, notes }); }
+      if (ctx.sessions.some(s => s.hard) && medNotes('caffeine').length) out.groups.push({ title: 'Caffeine before training', notes: medNotes('caffeine') });
+      const meals = ctx.tl.meals || [];
+      const food = mealMedNotes(meals);
+      if (food.length) out.groups.push({ title: 'With your meals', notes: food });
+      const fuel = medNotes('fuel');
+      if (fuel.length) out.groups.push({ title: 'Eating enough', notes: fuel });
+    }
+  }
+  out.n = out.nMissed + out.groups.reduce((a, g) => a + g.notes.length, 0);
+  return out;
+}
+function noteList(notes) { return notes.map(n => `<p class="note warn"><b>${esc(n.name)}:</b> ${esc(n.text)}${n.where ? `<br><span class="where">In: ${esc(n.where)}</span>` : ''}</p>`).join(''); }
+function medSections(groups, empty) {
+  if (!groups.length) return `<section class="wsec"><h3>Medicines</h3><p class="small muted">${empty}</p></section>`;
+  return `<section class="wsec"><h3>Medicines</h3>${groups.map(g => `<h4>${esc(g.title)}</h4>${noteList(g.notes)}`).join('')}
+    <p class="small muted" style="margin:8px 0 0">General information about common interactions, not medical advice. Ask your pharmacist or prescriber before changing anything. <button class="btn sm" data-go="setup:health">Your medicines</button></p></section>`;
 }
 function subtabs(tab, list) { $(tab + 'Tabs').innerHTML = list.map(([id, t]) => `<button data-sub="${tab}:${id}" class="${VIEW.sub[tab] === id ? 'on' : ''}">${t}</button>`).join(''); }
 function pills(attr, list, cur) { return `<div class="pills">${list.map(([id, t, cls]) => `<button data-${attr}="${id}" class="${cls || ''} ${String(cur) === String(id) ? 'on' : ''}">${t}</button>`).join('')}</div>`; }
@@ -3839,7 +3937,7 @@ function sessionCard(s, weekNo, opts = {}) {
   return `<div class="card sesscard">
     <div class="sess-head"><div class="eyebrow">${esc(opts.eyebrow || '')}</div><h2>${esc(s.title)}</h2>
       <div class="row"><span class="chip">${s.minutes} min</span>${s.hard ? '<span class="chip S">hard</span>' : '<span class="chip good">easy</span>'}${opts.status || ''}</div></div>
-    <div class="sess-body">${s.kit ? `<div class="medn"><b>${esc(s.kit)} kit:</b> exercises picked for the equipment there.</div>` : ''}${s.movedFrom ? `<div class="medn"><b>Moved</b> from ${esc(shortDate(parseDate(s.movedFrom)))}.</div>` : ''}${medHTML(famSessionNotes(s))}${medHTML(sessionMedNotes(s))}${s.blocks.map((b, i) => blockHTML(b, 'b' + key.replace(/\W/g, ''), i === openIdx)).join('')}</div>
+    <div class="sess-body">${s.kit ? `<div class="medn"><b>${esc(s.kit)} kit:</b> exercises picked for the equipment there.</div>` : ''}${s.movedFrom ? `<div class="medn"><b>Moved</b> from ${esc(shortDate(parseDate(s.movedFrom)))}.</div>` : ''}${medHTML(famSessionNotes(s))}${warnLine(uniqNotes(sessionMedNotes(s)), 'day:warn', opts.date)}${s.blocks.map((b, i) => blockHTML(b, 'b' + key.replace(/\W/g, ''), i === openIdx)).join('')}</div>
     <div class="sess-foot"><button class="btn sm pri" data-act="clockGo" data-key="${key}"${opts.adjusted ? ' data-adjusted="1"' : ''}>▶ Start</button>${doneBox(s)}<button class="btn sm" data-act="exportOne" data-key="${key}"${opts.adjusted ? ' data-adjusted="1"' : ''}>Send to IntervalTimer</button><button class="btn sm" data-act="exportFile" data-key="${key}"${opts.adjusted ? ' data-adjusted="1"' : ''} title="Download a routines file instead">File</button>${xallBtn()}<span class="small muted">Tap a part to open it, and an exercise for how to do it.</span></div></div>`;
 }
 // Opens every collapsible part in the nearest card (or tab), or closes them all.
@@ -3858,7 +3956,9 @@ const dayTag = (d, weekNo) => `W${weekNo} D${d.off + 1}`;
 
 // ---------- Today ----------
 function renderToday() {
-  const m = M, plan = todayPlan(), day = plan.days[m.todayIdx], wk = plan.wk;
+  const m = M, iso = viewIso(), other = !!VIEW.vDate;
+  if (other) return renderOtherDay(iso);
+  const plan = todayPlan(), day = plan.days[m.todayIdx], wk = plan.wk;
   const ci = todayCheckin(), r = readiness(ci);
   const sessions = m.notStarted ? [] : day.sessions.map(s => r ? adjustSession(s, r.level, m) : s);
   const lv = r?.level;
@@ -3868,27 +3968,14 @@ function renderToday() {
   const tl = dayTimeline(day, m, sessions), nw = nowInTimeline(tl, now);
   const nowTxt = nw.cur ? `<b>Now:</b> ${esc(nw.cur.kind === 'meal' ? nw.cur.meal.name.replace(/ \(.*/, '') + ', ' + nw.cur.title : nw.cur.title)}${nw.cur.e > nw.cur.s + 1 && nw.cur.kind !== 'sleep' ? ` until ${hm(nw.cur.e)}` : ''}${nw.cur.kind === 'break' ? ` · ${esc(nw.cur.sub)}` : ''}` : '<b>Now:</b> free time';
   const nowbar = `<button class="nowbar" data-go="day:line"><i class="k k-${nw.cur?.kind || 'wake'}"></i><span class="tx">${nowTxt}${nw.next ? ` <small>· next ${hm(nw.next.s)} ${esc(nw.next.kind === 'meal' ? nw.next.meal.name.replace(/ \(.*/, '') : nw.next.title)}</small>` : ''}</span><small>Day ›</small></button>`;
-  const bed = toMin(P.wake) - Math.round(P.sleep * 60);
-  const gw = gateWeek(), toGate = gw - m.todayWeek;
-  const L = plan.days.map(dayLoad), hours = Math.round(L.reduce((a, x) => a + x.total, 0) / 6) / 10;
   const date = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   let main;
-  if (m.notStarted) {
-    const p1 = planWeek(m, 1), sd = parseDate(P.planStart);
-    main = `<div class="card sesscard"><div class="sess-head"><div class="eyebrow">${esc(date)}</div><h2>Your plan starts ${esc(sd.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }))}</h2><div class="row"><span class="chip">in ${plural(m.startsIn, 'day')}</span><button class="btn sm" data-act="startNow">Start this week instead</button></div></div>
-      <div class="sess-body" style="padding:10px 14px"><p>Until then, keep moving easily: walks, an easy 20–30 minute session or two, and the desk breaks on the Day tab. Week 1 looks like this:</p>
-      <table>${inOrder(p1).map(d2 => `<tr><td><b>${DAYS[d2.idx]}</b></td><td>${d2.sessions.length ? esc(d2.sessions.map(x => x.title).join(' and ')) : '<span class="muted">Rest</span>'}</td><td class="n">${d2.sessions.reduce((a, x) => a + x.minutes, 0) || ''}</td></tr>`).join('')}</table></div></div>`;
-  } else if (sessions.length) {
+  if (m.notStarted) main = notStartedCard(date);
+  else if (sessions.length) {
     const i = Math.min(VIEW.sess, sessions.length - 1), s = sessions[i];
     const status = lv === 'warn' ? '<span class="chip warn">made lighter</span>' : lv === 'bad' ? '<span class="chip bad">recovery instead</span>' : '';
-    main = (sessions.length > 1 ? pills('sess', sessions.map((x, j) => [j, x.slot || `Session ${j + 1}`]), i) : '') + sessionCard(s, m.todayWeek, { adjusted: !!r, eyebrow: `${date} · week ${m.todayWeek}`, status });
-  } else {
-    let nxt = null;
-    for (let k = 1; k <= 7 && !nxt; k++) { const o = offOf(m.todayIdx) + k; const p2 = o > 6 ? planWeek(m, m.todayWeek + 1) : plan; const d2 = inOrder(p2)[o % 7]; if (d2.sessions.length) nxt = d2; }
-    main = `<div class="card sesscard"><div class="sess-head"><div class="eyebrow">${esc(date)} · week ${m.todayWeek}</div><h2>Rest day</h2><div class="row"><span class="chip good">recover</span></div></div>
-      <div class="sess-body" style="padding:12px 14px"><p>No training today. A walk and ten minutes of mobility are fine. Eat to your targets and get your sleep.</p>
-      ${nxt ? `<p class="muted">Next up, ${DAYS_LONG[nxt.idx]}: <b>${esc(nxt.sessions.map(s => s.title).join(' and '))}</b> (${nxt.sessions.reduce((a, s) => a + s.minutes, 0)} min).</p>` : ''}</div></div>`;
-  }
+    main = (sessions.length > 1 ? pills('sess', sessions.map((x, j) => [j, x.slot || `Session ${j + 1}`]), i) : '') + sessionCard(s, m.todayWeek, { adjusted: !!r, eyebrow: `${date} · week ${m.todayWeek}`, status, date: iso });
+  } else main = restCard(plan, day, `${date} · week ${m.todayWeek}`);
   $('today').innerHTML = `<div class="subtabs" id="todayTabs">${groupTabs('today')}</div><div class="today">
     <div class="ready"><span class="q">Today I feel</span>
       ${[['good', 'Ready'], ['warn', 'So-so'], ['bad', 'Rough']].map(([k, t]) => `<button class="lv ${k} ${lv === k ? 'on' : ''}" data-act="quick" data-lv="${k}">${t}</button>`).join('')}
@@ -3896,13 +3983,55 @@ function renderToday() {
       <button class="btn sm" data-act="runDay" title="Follow today on a clock and tick things off">Day clock</button>
       ${r && r.reasons.length ? `<span class="small muted">${esc(r.reasons.join(', '))}</span>` : ''}</div>
     ${nowbar}
-    <div class="sesswrap">${m.notStarted ? '' : missedCard(m) + kitBar(day)}${main}</div>
-    <div class="tiles">
-      <button class="tile" data-go="fuel:today"><span class="t">Fuel today</span><b>${f.kcal} kcal</b><span class="s">C ${f.C} · P ${f.Pr} · F ${f.F} g</span><span class="s">Next: ${next.time} ${esc(next.name)}</span></button>
+    <div class="sesswrap">${m.notStarted ? '' : missedLine(m) + kitBar(day)}${main}</div>
+    ${todayTiles(plan, day, f, next ? `Next: ${next.time} ${esc(next.name)}` : '', m.todayIdx)}</div>`;
+}
+// Today's view of another day: its session, meals and sleep, without the check-in or the clock.
+function renderOtherDay(iso) {
+  const m = M, x = parseDate(iso), w = weekOfDate(iso), idx = (x.getDay() + 6) % 7;
+  const date = x.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  const back = `<div class="ready"><span class="q">${esc(date)}</span><button class="btn sm" data-act="dayToday">Back to today</button></div>`;
+  let body;
+  if (w < 1) {
+    body = `${back}<div class="sesswrap">${notStartedCard(date)}</div>`;
+  } else {
+    const plan = w === PLAN.wk.no ? PLAN : planWeek(m, w), day = plan.days[idx], sessions = day.sessions;
+    const f = fuelFor(day, m), tl = dayTimeline(day, m, sessions), first = tl.meals?.[0];
+    const trains = tl.ev.filter(e => e.kind === 'train');
+    const line = `<button class="nowbar" data-go="day:line"><i class="k k-wake"></i><span class="tx"><b>Up at ${hm(tl.wake)}</b>${trains.length ? ` · training ${trains.map(e => hm(e.s)).join(' and ')}` : ''} · lights out ${hm(tl.bed)}</span><small>Timeline ›</small></button>`;
+    let main;
+    if (sessions.length) {
+      const i = Math.min(VIEW.sess, sessions.length - 1);
+      main = (sessions.length > 1 ? pills('sess', sessions.map((s, j) => [j, s.slot || `Session ${j + 1}`]), i) : '') + sessionCard(sessions[i], w, { eyebrow: `${date} · week ${w}`, date: iso });
+    } else main = restCard(plan, day, `${date} · week ${w}`);
+    body = `${back}${line}<div class="sesswrap">${main}</div>${todayTiles(plan, day, f, first ? `First: ${first.time} ${esc(first.name)}` : '', idx)}`;
+  }
+  $('today').innerHTML = `<div class="subtabs" id="todayTabs">${groupTabs('today')}</div><div class="today">${body}</div>`;
+}
+function notStartedCard(date) {
+  const p1 = planWeek(M, 1), sd = M.planStart;
+  return `<div class="card sesscard"><div class="sess-head"><div class="eyebrow">${esc(date)}</div><h2>Your plan starts ${esc(sd.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }))}</h2><div class="row"><span class="chip">in ${plural(daysBetween(isoDate(new Date()), isoDate(sd)), 'day')}</span><button class="btn sm" data-act="startNow">Start this week instead</button></div></div>
+      <div class="sess-body" style="padding:10px 14px"><p>Until then, keep moving easily: walks, an easy 20–30 minute session or two, and the desk breaks on the Day tab. Week 1 looks like this:</p>
+      <table>${inOrder(p1).map(d2 => `<tr><td><b>${DAYS[d2.idx]}</b></td><td>${d2.sessions.length ? esc(d2.sessions.map(x => x.title).join(' and ')) : '<span class="muted">Rest</span>'}</td><td class="n">${d2.sessions.reduce((a, x) => a + x.minutes, 0) || ''}</td></tr>`).join('')}</table></div></div>`;
+}
+function restCard(plan, day, eyebrow) {
+  const m = M;
+  let nxt = null;
+  for (let k = 1; k <= 7 && !nxt; k++) { const o = offOf(day.idx) + k; const p2 = o > 6 ? planWeek(m, plan.wk.no + 1) : plan; const d2 = inOrder(p2)[o % 7]; if (d2.sessions.length) nxt = d2; }
+  return `<div class="card sesscard"><div class="sess-head"><div class="eyebrow">${esc(eyebrow)}</div><h2>Rest day</h2><div class="row"><span class="chip good">recover</span></div></div>
+      <div class="sess-body" style="padding:12px 14px"><p>No training ${VIEW.vDate ? 'this day' : 'today'}. A walk and ten minutes of mobility are fine. Eat to your targets and get your sleep.</p>
+      ${nxt ? `<p class="muted">Next up, ${DAYS_LONG[nxt.idx]}: <b>${esc(nxt.sessions.map(s => s.title).join(' and '))}</b> (${nxt.sessions.reduce((a, s) => a + s.minutes, 0)} min).</p>` : ''}</div></div>`;
+}
+function todayTiles(plan, day, f, mealTxt, markIdx) {
+  const m = M, wk = plan.wk, bed = toMin(P.wake) - Math.round(P.sleep * 60);
+  const gw = gateWeek(), toGate = gw - m.todayWeek;
+  const L = plan.days.map(dayLoad), hours = Math.round(L.reduce((a, x) => a + x.total, 0) / 6) / 10;
+  return `<div class="tiles">
+      <button class="tile" data-go="fuel:today"><span class="t">${VIEW.vDate ? 'Fuel' : 'Fuel today'}</span><b>${f.kcal} kcal</b><span class="s">C ${f.C} · P ${f.Pr} · F ${f.F} g</span><span class="s">${mealTxt}</span></button>
       <button class="tile" data-go="recover:sleep"><span class="t">Sleep</span><b>${hm(bed)}</b><span class="s">lights out · ${P.sleep} h target</span><span class="s">Wind down from ${hm(bed - 30)}</span></button>
       <button class="tile" data-go="paths:rail"><span class="t">Stages</span><b>${['E', 'S', 'P', 'R'].map(q => `<span class="q-${q}">${q}${m.stage[q]}</span>`).join(' ')}</b><span class="s">${toGate ? `Gate tests in ${plural(toGate, 'week')}` : 'Gate tests this week'}</span><span class="s">${m.inj.list.length ? plural(m.inj.list.length, 'rehab path') + ' active' : 'Endurance, Strength, Power, Resilience'}</span></button>
-      <button class="tile" data-go="week:day"><span class="t">Week ${wk.no}</span><b>${wk.deload ? 'Unload' : ['Build', 'Build more', 'Peak'][wk.w - 1]}</b><span class="dots">${inOrder(plan).map(d => `<i class="${d.idx === m.todayIdx ? 'now' : ''}" style="background:${dayColor(d)}"></i>`).join('')}</span><span class="s">${m.notStarted ? `Plan starts in ${plural(m.startsIn, 'day')}` : `${hours} h · block ${wk.block}, week ${wk.w} of 4`}</span></button>
-    </div></div>`;
+      <button class="tile" data-go="week:day"><span class="t">Week ${wk.no}</span><b>${wk.deload ? 'Unload' : ['Build', 'Build more', 'Peak'][wk.w - 1]}</b><span class="dots">${inOrder(plan).map(d => `<i class="${d.idx === markIdx ? 'now' : ''}" style="background:${dayColor(d)}"></i>`).join('')}</span><span class="s">${m.notStarted ? `Plan starts in ${plural(m.startsIn, 'day')}` : `${hours} h · block ${wk.block}, week ${wk.w} of 4`}</span></button>
+    </div>`;
 }
 function openCheckin() {
   const c = todayCheckin() || {};
@@ -3925,8 +4054,8 @@ function dayCtx() {
   return { m, plan, d, isToday, sessions, tl: dayTimeline(d, m, sessions) };
 }
 function evBody(x) {
-  if (x.kind === 'train') return `<ul>${x.sess.blocks.map(b => `<li><b>${esc(b.title)}</b>${b.minutes ? ` · ${b.minutes} min` : ''}${b.items ? `<br><span class="muted">${esc(b.items.map(it => `${itemName(it)} ${it.test ? '' : b.kind === 'X' ? it.dose : doseText(it.d)}`).join(' · '))}</span>` : b.summary ? `<br><span class="muted">${esc(b.summary)}</span>` : ''}</li>`).join('')}</ul>${medHTML(sessionMedNotes(x.sess))}<button class="btn sm" data-go="week:day">Open the session</button>`;
-  if (x.kind === 'meal') return `<ul>${x.meal.items.map(it => `<li>${esc(foodText(it))}${medFlagged(it.id) ? ' <span class="flag-med">⚠</span>' : ''}</li>`).join('')}</ul><div class="muted">${x.meal.kcal} kcal · carbs ${x.meal.c} g · protein ${x.meal.p} g · fat ${x.meal.f} g. ${esc(x.meal.tip)}</div>${x.meal.prepMins < 5 ? `<div class="muted">${x.meal.prep.map(p => esc(p.text)).join(' ')}</div>` : ''}${x.meal.kid ? `<div class="kidn"><b>For the kids:</b> ${esc(x.meal.kid.text)}</div>` : ''}${medHTML(medFoodNotes(x.meal.items.map(it => it.id)))}`;
+  if (x.kind === 'train') return `<ul>${x.sess.blocks.map(b => `<li><b>${esc(b.title)}</b>${b.minutes ? ` · ${b.minutes} min` : ''}${b.items ? `<br><span class="muted">${esc(b.items.map(it => `${itemName(it)} ${it.test ? '' : b.kind === 'X' ? it.dose : doseText(it.d)}`).join(' · '))}</span>` : b.summary ? `<br><span class="muted">${esc(b.summary)}</span>` : ''}</li>`).join('')}</ul>${warnLine(uniqNotes(sessionMedNotes(x.sess)), 'day:warn')}<button class="btn sm" data-go="week:day">Open the session</button>`;
+  if (x.kind === 'meal') return `<ul>${x.meal.items.map(it => `<li>${esc(foodText(it))}${medFlagged(it.id) ? ' <span class="flag-med">⚠</span>' : ''}</li>`).join('')}</ul><div class="muted">${x.meal.kcal} kcal · carbs ${x.meal.c} g · protein ${x.meal.p} g · fat ${x.meal.f} g. ${esc(x.meal.tip)}</div>${x.meal.prepMins < 5 ? `<div class="muted">${x.meal.prep.map(p => esc(p.text)).join(' ')}</div>` : ''}${x.meal.kid ? `<div class="kidn"><b>For the kids:</b> ${esc(x.meal.kid.text)}</div>` : ''}${warnLine(medFoodNotes(x.meal.items.map(it => it.id)), 'day:warn')}`;
   if (x.kind === 'prep') return `<ol>${x.meal.prep.map(p => `<li>${esc(p.text)}</li>`).join('')}</ol>`;
   if (LIFE_KINDS.has(x.kind)) return `<p class="muted">${esc(x.sub || '')}</p>${x.fam ? `<button class="btn sm" data-go="setup:family">Change family jobs</button>` : `<button class="btn sm" data-go="setup:blocks">Edit time blocks</button>`}`;
   if (x.kind === 'break') return `<ul>${x.items.map(it => `<li><b>${esc(it.name)}</b> · ${it.mins} min<br><span class="muted">${esc(it.cue)}</span></li>`).join('')}</ul>`;
@@ -3957,6 +4086,11 @@ function renderDay() {
       }).join('')}</div>
       ${tl.unplaced?.length ? `<p class="note warn small" style="margin:8px 0 0"><b>No room today:</b> ${esc(tl.unplaced.map(x => x.title).join(', '))}. Share ${tl.unplaced.length > 1 ? 'them' : 'it'} with a partner, shorten ${tl.unplaced.length > 1 ? 'them' : 'it'}, or give ${tl.unplaced.length > 1 ? 'them' : 'it'} a start time under <button class="btn sm" data-go="setup:family">Family</button>.</p>` : ''}
       <p class="small muted" style="margin:8px 0 0">Built from your wake time, sleep target, session time, meal plan${P.desk ? ', work hours and break rhythm' : ''}. Change them under Setup → <button class="btn sm" data-go="setup:schedule">Schedule</button> and <button class="btn sm" data-go="setup:desk">Desk routine</button>.</p></div>`;
+  } else if (sub === 'warn') {
+    const W = dayWarnings(viewIso());
+    h = `<div class="card">${head}
+      ${W.missed ? missedCard(m) : ''}
+      ${medSections(W.groups, P.meds.length ? `Nothing to watch for with your medicines on ${DAYS_LONG[d.idx]}.` : 'No medicines added. Add any you take regularly under Setup → <button class="btn sm" data-go="setup:health">Health</button> for notes on training, meals and caffeine.')}</div>`;
   } else {
     const n = tl.ev.filter(x => x.kind !== 'sleep').length;
     h = `<div class="card">${head}<h3>Take the whole day with you</h3>
@@ -3995,7 +4129,7 @@ function renderWeek() {
     const i = Math.min(VIEW.sess, Math.max(0, d.sessions.length - 1));
     h = `<div style="height:100%;display:flex;flex-direction:column">${weekNav(wk)}${dayBar(plan)}
       ${d.sessions.length > 1 ? pills('sess', d.sessions.map((s, j) => [j, s.slot || `Session ${j + 1}`]), i) : ''}
-      <div class="sesswrap" style="flex:1">${d.sessions.length ? sessionCard(d.sessions[i], wk.no, { eyebrow }) : `<div class="card"><div class="sess-head" style="padding:0;border:0"><div class="eyebrow">${eyebrow}</div><h2>Rest day</h2></div><p class="muted">${d.avail ? 'Nothing scheduled.' : 'Not one of your training days.'} A walk and ten minutes of mobility are fine.</p></div>`}</div></div>`;
+      <div class="sesswrap" style="flex:1">${d.sessions.length ? sessionCard(d.sessions[i], wk.no, { eyebrow, date: isoDate(x) }) : `<div class="card"><div class="sess-head" style="padding:0;border:0"><div class="eyebrow">${eyebrow}</div><h2>Rest day</h2></div><p class="muted">${d.avail ? 'Nothing scheduled.' : 'Not one of your training days.'} A walk and ten minutes of mobility are fine.</p></div>`}</div></div>`;
   } else if (sub === 'overview') {
     const L = plan.days.map(dayLoad);
     const easy = L.reduce((a, x) => a + x.easy, 0), hard = L.reduce((a, x) => a + x.hard, 0), total = L.reduce((a, x) => a + x.total, 0);
@@ -4181,8 +4315,9 @@ function renderPaths() {
 function renderFuel() {
   const m = M, plan = PLAN, sub = VIEW.sub.fuel;
   const nAvoid = blockedFoods().size;
-  subtabs('fuel', [['today', 'Day'], ['meals', 'Meal plan'], ['avoid', `Exclude${nAvoid ? ' · ' + nAvoid : ''}`], ['macros', 'Macros'], ['micros', 'Micros'], ['supps', 'Supplements']]);
   const fuels = plan.days.map(d => fuelFor(d, m)), d = plan.days[VIEW.day], f = fuels[VIEW.day];
+  const FW = fuelWarnings(d, f), nW = (FW.low ? 1 : 0) + FW.groups.reduce((a, g) => a + g.notes.length, 0);
+  subtabs('fuel', [['today', 'Day'], ['meals', 'Meal plan'], ['avoid', `Exclude${nAvoid ? ' · ' + nAvoid : ''}`], ['macros', 'Macros'], ['micros', 'Micros'], ['supps', 'Supplements'], ...(nW || sub === 'warn' ? [['warn', `Warnings${nW ? ' · ' + nW : ''}`]] : [])]);
   const dayHead = `<div class="row" style="margin-bottom:6px"><b>Week ${plan.wk.no}</b><span class="small muted">${f.L.total ? `${DAYS_LONG[d.idx]}: ${f.L.total} min of training, about ${f.L.kcal} kcal` : `${DAYS_LONG[d.idx]}: rest day`}</span></div>${dayBar(plan)}`;
   const kc = f.C * 4 + f.Pr * 4 + f.F * 9;
   const bar = `<div class="macrobar"><i class="mC" style="width:${f.C * 400 / kc}%"></i><i class="mP" style="width:${f.Pr * 400 / kc}%"></i><i class="mF" style="width:${f.F * 900 / kc}%"></i></div>`;
@@ -4190,11 +4325,11 @@ function renderFuel() {
   if (sub === 'today') {
     const meals = mealPlan(d, f);
     const longest = Math.max(0, ...d.sessions.flatMap(s => s.blocks.filter(b => b.kind === 'E').map(b => b.minutes)));
-    const ea = f.ea < 30 ? `<p class="note bad">Energy left after training is about ${f.ea} kcal per kg of lean mass, under the 30 that protects hormones, bones and performance (low energy availability, RED-S). Eat more on hard days${P.bodyGoal === 'lean' ? ' or slow the cut' : ''}.</p>` : '';
+    const ea = FW.low ? `<button class="warnline" data-sub="fuel:warn"><b>Low energy left after training</b><span>about ${f.ea} kcal per kg of lean mass</span><small>Read ›</small></button>` : '';
     h = `<div class="cols two"><div class="card">${dayHead}
         <div class="kpis"><div class="kpi"><b>${f.kcal}</b><span>kcal</span></div><div class="kpi"><b>${f.C} g</b><span>carbs · ${f.cpk} g/kg</span></div><div class="kpi"><b>${f.Pr} g</b><span>protein · ${f.ppk.toFixed(1)} g/kg</span></div><div class="kpi"><b>${f.F} g</b><span>fat</span></div><div class="kpi"><b>${f.water} L</b><span>fluid</span></div></div>
         ${bar}<p class="small muted">Carbohydrate follows the day's training, protein stays steady, fat fills the rest${P.bodyGoal === 'lean' ? ' (about a 12% deficit)' : P.bodyGoal === 'build' ? ' (about an 8% surplus)' : ''}. Resting and daily life: about ${f.base} kcal.</p>${ea}
-        ${medHTML([...medNotes('fuel'), ...(longest >= 75 ? medNotes('long') : [])])}
+        ${warnLine([...medNotes('fuel'), ...(longest >= 75 ? medNotes('long') : [])], 'fuel:warn')}
         ${longest >= 75 ? `<p class="note">During the ${longest} min session: ${longest >= 150 ? '60–90 g carbohydrate an hour (mixed glucose and fructose)' : '30–60 g carbohydrate an hour'}, 400–800 ml fluid an hour, and sodium if you sweat heavily.</p>` : ''}</div>
       <div class="card"><h3>When to eat</h3><table><tr><th>Time</th><th>Meal</th><th class="n">Carbs</th><th class="n">Protein</th></tr>
         ${meals.map(x => `<tr title="${esc(x.tip)}"><td>${x.time}</td><td>${esc(x.name)}</td><td class="n">${x.carbs} g</td><td class="n">${x.protein} g</td></tr>`).join('')}</table>
@@ -4202,7 +4337,7 @@ function renderFuel() {
   } else if (sub === 'meals') {
     const st = STYLES[P.diet], meals = dayTimeline(d, m, d.sessions).meals;
     const skip = [...P.avoidCats.map(c => FOOD_CAT[c][1].toLowerCase()), ...P.avoidFoods.filter(id => !P.avoidCats.some(c => FOOD_CAT[c][2].includes(id))).map(id => FOOD[id].name)];
-    const mealMed = x => medHTML(medFoodNotes(x.items.map(it => it.id)));
+    const mealMed = x => warnLine(medFoodNotes(x.items.map(it => it.id)), 'fuel:warn');
     const T = meals.reduce((a, x) => ({ kcal: a.kcal + x.kcal, c: a.c + x.c, p: a.p + x.p, f: a.f + x.f, fib: a.fib + x.fib }), { kcal: 0, c: 0, p: 0, f: 0, fib: 0 });
     const cov = microCover(meals);
     const now = new Date().getHours() * 60 + new Date().getMinutes();
@@ -4213,7 +4348,7 @@ function renderFuel() {
         <p class="small muted wide-only">${esc(st.note)}</p>
         <p class="small" style="margin:0 0 6px">${skip.length ? `<b>Leaving out:</b> ${esc(skip.join(', '))}.` : '<span class="muted">Nothing left out.</span>'} <button class="btn sm" data-sub="fuel:avoid">Exclude foods</button> ${xallBtn()}</p>${dayBar(plan)}
         ${meals.map((x, i) => `<details class="meal"${i === openI ? ' open' : ''}><summary><span class="tm">${x.time}</span><span class="dish">${esc(x.dish)}<small>${esc(x.name)}</small></span><span class="kc">${x.kcal} kcal</span></summary>
-          <div class="mb"><ul>${x.items.map(it => `<li>${esc(foodText(it))}${medFlagged(it.id) ? ' <span class="flag-med" title="See the medicine note below">⚠</span>' : ''}</li>`).join('')}</ul>
+          <div class="mb"><ul>${x.items.map(it => `<li>${esc(foodText(it))}${medFlagged(it.id) ? ' <span class="flag-med" title="See the medicine note">⚠</span>' : ''}</li>`).join('')}</ul>
             ${x.swaps.length ? `<div class="small muted">Swapped: ${x.swaps.map(([a, b]) => b ? `${esc(FOOD[b].name)} for ${esc(FOOD[a].name)}` : `no ${esc(FOOD[a].name)}`).join(', ')}.</div>` : ''}
             <div class="muted">Carbs ${x.c} g · protein ${x.p} g · fat ${x.f} g. ${esc(x.tip)}</div>${x.kid ? `<div class="kidn"><b>For the kids:</b> ${esc(x.kid.text)}</div>` : ''}${mealMed(x)}
             <details style="margin-top:4px"><summary class="small"><b>Prep steps</b> · about ${x.prepMins} min</summary><ol class="small">${x.prep.map(p => `<li>${esc(p.text)}</li>`).join('')}</ol></details></div></details>`).join('')}
@@ -4275,15 +4410,19 @@ function renderFuel() {
       ${why ? `<p class="note warn">For you: ${esc(why)}.</p>` : ''}
       <p class="small" style="margin-top:6px"><b>Why it matters.</b> ${esc(mi.why)}</p><p class="small"><b>Best foods.</b> ${esc(mi.foods)}</p><p class="small"><b>Tips.</b> ${esc(mi.tips)}</p>
       <p class="small muted">Targets are adult daily values (US RDA or AI) for your sex and age. The Meal plan tab shows which of these each day's food covers.</p></div>`;
+  } else if (sub === 'warn') {
+    h = `<div class="card">${dayHead}
+      ${FW.low ? `<section class="wsec"><h3>Energy</h3><p class="note bad">Energy left after training on ${DAYS_LONG[d.idx]} is about ${f.ea} kcal per kg of lean mass, under the 30 that protects hormones, bones and performance (low energy availability, RED-S). Eat more on hard days${P.bodyGoal === 'lean' ? ' or slow the cut' : ''}.</p></section>` : ''}
+      ${medSections(FW.groups, P.meds.length ? `Nothing to watch for with your medicines in ${DAYS_LONG[d.idx]}'s food.` : 'No medicines added. Add any you take regularly under Setup → <button class="btn sm" data-go="setup:health">Health</button> for notes on meals and supplements.')}</div>`;
   } else {
     h = `<div class="card"><h3>Supplements with good evidence</h3><table>
-      <tr><td><b>Caffeine</b>${medNotes('caffeine').length ? ' <span class="flag-med">⚠</span>' : ''}</td><td class="small">3 mg/kg (about ${Math.round(3 * P.weight)} mg) 30–60 min before hard sessions and tests. Avoid within 8 h of bedtime.${medHTML(medNotes('caffeine'))}</td></tr>
+      <tr><td><b>Caffeine</b>${medNotes('caffeine').length ? ' <span class="flag-med">⚠</span>' : ''}</td><td class="small">3 mg/kg (about ${Math.round(3 * P.weight)} mg) 30–60 min before hard sessions and tests. Avoid within 8 h of bedtime.${warnLine(medNotes('caffeine'), 'fuel:warn')}</td></tr>
       <tr><td><b>Creatine monohydrate</b></td><td class="small">3–5 g a day. Improves repeated sprints, strength and power${m.emph.E >= 60 ? '; may add 1–2 kg of water weight, so weigh it against your power-to-weight' : ''}.</td></tr>
       ${m.emph.E >= 40 ? '<tr><td><b>Dietary nitrate</b></td><td class="small">Beetroot juice with about 6–8 mmol nitrate 2–3 h before key endurance sessions.</td></tr>' : ''}
       ${m.emph.P >= 25 || ['field', 'court', 'combat', 'rower', 'middle'].includes(m.athlete.id) ? '<tr><td><b>Beta-alanine</b></td><td class="small">3–6 g a day in split doses for efforts of 1–10 minutes. Tingling is harmless.</td></tr>' : ''}
       <tr><td><b>Protein powder</b></td><td class="small">A convenience, not a need: use it when food can't reach your protein target.</td></tr>
       <tr><td><b>Vitamin D and iron</b></td><td class="small">Only if a blood test shows you are low. See Micros.</td></tr></table>
-      ${medNotes('supp').length ? `<h4 style="margin-top:8px">Your medicines</h4>${medHTML(medNotes('supp'))}` : ''}
+      ${warnLine(medNotes('supp'), 'fuel:warn')}
       <p class="small muted" style="margin:6px 0 0">${P.meds.length ? '' : 'Taking a regular medicine? Add it under Setup → Health for general cautions. '}If you are drug-tested, use only third-party-tested products (Informed Sport, NSF Certified for Sport). Most other supplements have weak or no evidence.</p></div>`;
   }
   $('fuelPane').innerHTML = h;
@@ -4601,14 +4740,22 @@ function missedCard(m) {
   VIEW.missKeys = a.missed ? a.missed.map(x => x.s.key) : [...a.list, ...a.older].map(x => x.s.key);
   if (a.kind === 'repeat' || a.kind === 'restart') {
     const light = a.kind === 'restart' ? 0.85 : a.gap >= 14 ? 0.9 : 0;
-    return `<div class="card missed" style="flex:none;margin-bottom:8px"><h3 style="margin:0 0 4px">Welcome back: ${a.gap} days since your last session</h3>
+    return `<section class="wsec"><h3>Welcome back: ${a.gap} days since your last session</h3>
       <p class="small">${a.kind === 'restart' ? `After four weeks or more, endurance has dropped and strength has started to. Restart block ${Math.ceil(a.week / 4)} from its first week, today, with the first week about 15% lighter.` : `After ${a.gap >= 14 ? 'two weeks' : 'ten days'} or so, pick up where you left off: repeat week ${a.week} from today${light ? ', a little lighter' : ''}, rather than jumping ahead.`}</p>
-      <div class="row"><button class="btn sm pri" data-act="mvRepeat" data-week="${a.week}" data-light="${light}">${a.kind === 'restart' ? `Restart from week ${a.week}` : `Repeat week ${a.week} from today`}</button><button class="btn sm" data-act="mvKeep">Carry on with week ${M.todayWeek}</button></div></div>`;
+      <div class="row"><button class="btn sm pri" data-act="mvRepeat" data-week="${a.week}" data-light="${light}">${a.kind === 'restart' ? `Restart from week ${a.week}` : `Repeat week ${a.week} from today`}</button><button class="btn sm" data-act="mvKeep">Carry on with week ${M.todayWeek}</button></div></section>`;
   }
   const rows = a.list.map(x => `<div class="mrow"><span>${esc(nm(x))}${x.key ? '' : ' <small class="muted">(easy: fine to let go)</small>'}</span>${x.to ? `<button class="btn sm pri" data-act="mvGo" data-key="${x.s.key}" data-to="${x.to}">Move to ${x.to === isoDate(new Date()) ? 'today' : esc(DAYS_LONG[(parseDate(x.to).getDay() + 6) % 7])}</button>` : x.key ? '<small class="muted">No good day left this week</small>' : ''}<button class="btn sm" data-act="mvSkip" data-key="${x.s.key}">Let it go</button></div>`).join('');
-  return `<div class="card missed" style="flex:none;margin-bottom:8px;max-height:34%;overflow:auto"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Missed ${plural(a.list.length + a.older.length, 'session')}</h3><button class="btn sm" data-act="mvSkipAll">Let them all go</button></div>
+  return `<section class="wsec"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Missed ${plural(a.list.length + a.older.length, 'session')}</h3><button class="btn sm" data-act="mvSkipAll">Let them all go</button></div>
     ${a.list.length ? `<p class="small muted" style="margin:2px 0">Hard sessions move to a day this week with no hard day beside it; easy ones are best let go. Never cram two missed sessions into one day.</p>${rows}` : ''}
-    ${a.older.length ? `<p class="small muted" style="margin:4px 0 0">${plural(a.older.length, 'session')} from last week ${a.older.length === 1 ? 'was' : 'were'} missed. The plan has moved on; no need to make ${a.older.length === 1 ? 'it' : 'them'} up.</p>` : ''}</div>`;
+    ${a.older.length ? `<p class="small muted" style="margin:4px 0 0">${plural(a.older.length, 'session')} from last week ${a.older.length === 1 ? 'was' : 'were'} missed. The plan has moved on; no need to make ${a.older.length === 1 ? 'it' : 'them'} up.</p>` : ''}</section>`;
+}
+// Today shows one line about missed sessions; the choices are on the Warnings tab.
+function missedLine(m) {
+  const a = missedAdvice(m);
+  if (!a) return '';
+  const n = a.missed ? a.missed.length : a.list.length + a.older.length;
+  const [b, t] = a.kind === 'repeat' || a.kind === 'restart' ? [`${a.gap} days since your last session`, 'pick where to pick up'] : [`Missed ${plural(n, 'session')}`, a.list.length ? 'move or let go' : 'from last week, nothing to make up'];
+  return `<button class="warnline" data-go="day:warn"><b>${b}</b><span>${t}</span><small>Choose ›</small></button>`;
 }
 function kitBar(d) {
   if (!P.kits.length || !d) return '';
@@ -4846,6 +4993,7 @@ function renderOutputs() {
   PLAN_CACHE = new Map();
   if (VIEW.week == null) VIEW.week = M.todayWeek;
   if (VIEW.day == null) VIEW.day = M.todayIdx;
+  if (VIEW.tab === 'today' || VIEW.tab === 'day') syncViewDay();
   PLAN = planWeek(M, VIEW.week);
   logStages();
   renderToday(); renderDay(); renderWeek(); renderPaths(); renderFuel(); renderRecover(); renderLive();
@@ -4914,11 +5062,11 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.stn')) { e.preventDefault(); e.target.closest('.stn').dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 document.addEventListener('click', e => {
   const t = e.target;
-  const tab = t.closest('[data-tab]'); if (tab) return showTab(tab.dataset.tab);
+  const tab = t.closest('[data-tab]'); if (tab) { if (tab.dataset.tab === 'today') VIEW.vDate = null; return showTab(tab.dataset.tab); }
   const sb = t.closest('[data-sub]'); if (sb) { const [a, b] = sb.dataset.sub.split(':'); VIEW.sub[a] = b; if (a === 'setup') VIEW.setupList = false; return renderAll(); }
-  const go = t.closest('[data-go]'); if (go) { const [a, b] = go.dataset.go.split(':'); return showTab(a, b); }
+  const go = t.closest('[data-go]'); if (go) { const [a, b] = go.dataset.go.split(':'); if (go.dataset.vdate) setViewDate(go.dataset.vdate); return showTab(a, b); }
   const q = t.closest('[data-q]'); if (q) { VIEW.q = q.dataset.q; return renderAll(); }
-  const dy = t.closest('[data-day]'); if (dy) { VIEW.day = +dy.dataset.day; VIEW.sess = 0; return renderOutputs(); }
+  const dy = t.closest('[data-day]'); if (dy) { VIEW.day = +dy.dataset.day; VIEW.sess = 0; if (VIEW.tab === 'day') setViewDate(isoDate(dateOf(PLAN.wk.no, VIEW.day))); return renderOutputs(); }
   const ss = t.closest('[data-sess]'); if (ss) { VIEW.sess = +ss.dataset.sess; return renderOutputs(); }
   const rl = t.closest('[data-rail]'); if (rl) { VIEW.rail = rl.dataset.rail; return renderPaths(); }
   const mc = t.closest('[data-macro]'); if (mc) { VIEW.macro = mc.dataset.macro; return renderFuel(); }
@@ -4973,6 +5121,8 @@ document.addEventListener('click', e => {
   else if (act === 'resetEmph') { P.emph = null; save(); renderAll(); }
   else if (act === 'weekPrev') { VIEW.week = Math.max(1, VIEW.week - 1); renderOutputs(); }
   else if (act === 'weekNext') { VIEW.week += 1; renderOutputs(); }
+  else if (act === 'dayPrev' || act === 'dayNext') { setViewDate(addDays(viewIso(), act === 'dayPrev' ? -1 : 1)); renderOutputs(); }
+  else if (act === 'dayToday') { setViewDate(isoDate(new Date())); renderOutputs(); }
   else if (act === 'weekToday') { VIEW.week = M.todayWeek; VIEW.day = M.todayIdx; renderOutputs(); }
   else if (act === 'print') window.print();
   else if (act === 'shuffle') { P.mealSeed = (P.mealSeed + 1) % 60; save(); renderFuel(); }
@@ -5204,7 +5354,7 @@ function minuteTick() {
   minuteTick.t = setTimeout(minuteTick, 60000 - Date.now() % 60000 + 30);
   if (document.hidden || document.querySelector('dialog[open]') || document.activeElement?.matches?.('input, select, textarea')) return;
   const today = isoDate(new Date());
-  if (today !== tickDate) { tickDate = today; VIEW.week = VIEW.day = null; return renderAll(); }
+  if (today !== tickDate) { tickDate = today; VIEW.week = VIEW.day = VIEW.vDate = null; return renderAll(); }
   if (VIEW.tab === 'day' && VIEW.sub.day === 'line') {
     const pane = $('dayPane'), evs = [...pane.querySelectorAll('.ev')];
     const open = new Set(evs.filter(x => x.open && !x.classList.contains('now')).map(x => x.querySelector('time')?.textContent + '|' + x.querySelector('.tt')?.textContent));

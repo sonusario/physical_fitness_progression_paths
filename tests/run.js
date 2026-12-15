@@ -207,6 +207,51 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 10139
     ok(!res.errs.length, `history ${h}: ${res.errs.join('; ')}`);
   }
 
+  // ---------- 6. Stepping through days, and the warnings tabs ----------
+  console.log('Day stepping and warnings');
+  for (let back = 0; back <= 20; back += 4) {
+    const start = new Date(); start.setDate(start.getDate() - back);
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    await load({ athlete: 'hybrid', planStart: iso(start), trackFrom: iso(start), meds: ['stim', 'vilox', 'atomox'] });
+    const res = await page.evaluate(() => {
+      const out = [], click = sel => document.querySelector(sel).click();
+      click('[data-tab=today]');
+      // Back as far as it goes: never before the plan's first day.
+      let guard = 0;
+      while (!document.querySelector('[data-act=dayPrev]').disabled && guard++ < 40) click('[data-act=dayPrev]');
+      out.push({ k: 'first', v: viewIso(), want: isoDate(M.planStart) < isoDate(new Date()) ? isoDate(M.planStart) : isoDate(new Date()) });
+      // Then forward 16 days, across week ends; Timeline and Warnings follow the same day.
+      for (let i = 0; i < 16; i++) {
+        click('[data-act=dayNext]');
+        const v = viewIso(), x = parseDate(v), w = weekOfDate(v);
+        out.push({ k: 'today', v, label: document.querySelector('#todayTabs .daystep [data-go]').textContent, name: dayName(v), medn: document.querySelectorAll('#today .medn').length - document.querySelectorAll('#today .sess-body > .medn').length });
+        click('[data-go="day:line"]');
+        out.push({ k: 'line', v, week: VIEW.week, day: VIEW.day, w, idx: (x.getDay() + 6) % 7, head: document.querySelector('#dayPane b').textContent });
+        const n = dayWarnings(v).n, tab = [...document.querySelectorAll('#dayTabs button')].find(b => b.dataset.go === 'day:warn');
+        out.push({ k: 'warn', v, n, tab: tab ? tab.textContent : '' });
+        click('#dayTabs [data-go="today:"]');
+      }
+      if (VIEW.vDate) { click('[data-act=dayToday]'); out.push({ k: 'back', v: VIEW.vDate }); }
+      return out;
+    });
+    for (const r of res) {
+      if (r.k === 'first') ok(r.v === r.want, `started ${back} days ago: stepping back stops at ${r.v}, expected ${r.want}`);
+      if (r.k === 'today') ok(r.label === r.name, `${r.v}: tab says ${r.label}, expected ${r.name}`);
+      if (r.k === 'line' && r.w >= 1) ok(r.week === r.w && r.day === r.idx, `${r.v}: Timeline shows week ${r.week} day ${r.day}, expected ${r.w}/${r.idx}`);
+      if (r.k === 'warn') ok(r.n ? r.tab === `Warnings · ${r.n}` : r.tab === '', `${r.v}: warnings tab "${r.tab}" for ${r.n} warnings`);
+      if (r.k === 'back') ok(r.v === null, 'Back to today clears the stepped day');
+    }
+  }
+  // Medicine notes are written out on the Warnings tabs only, never as boxes on Today or Fuel.
+  await page.evaluate(() => { document.querySelector('[data-tab=today]').click(); });
+  ok(!(await page.$$eval('#today .medn, #dayPane .medn', a => a.filter(x => !/kit:|Moved|Family|Playground/.test(x.textContent)).length)), 'no medicine boxes on Today');
+  for (const sub of ['today', 'meals', 'supps']) {
+    const n = await page.evaluate(sub => { VIEW.sub.fuel = sub; renderFuel(); return document.querySelectorAll('#fuelPane .medn').length; }, sub);
+    ok(n === 0, `no medicine boxes on Fuel ${sub}`);
+  }
+  const fw = await page.evaluate(() => { VIEW.sub.fuel = 'warn'; renderFuel(); return { notes: document.querySelectorAll('#fuelPane .note').length, tab: document.querySelector('[data-sub="fuel:warn"]')?.textContent }; });
+  ok(fw.notes > 0 && /^Warnings · \d+$/.test(fw.tab || ''), `Fuel warnings tab lists notes (${fw.notes}, "${fw.tab}")`);
+
   ok(!errors.length, `page errors: ${errors.join('; ')}`);
   await browser.close(); server.close();
   console.log(`${checks - fails} of ${checks} checks passed`);
