@@ -7,6 +7,7 @@
 3. **Generic exports**: no weekday names or dates in IntervalTimer folder or routine names.
 4. **Scheduling**: 40 random households (children, partner, school, time blocks, kits). Nothing before waking; training never overlaps a fixed block when a free window exists, and says so when it can't move; meals never inside your time blocks; flexible family jobs never overlap anything; children's jobs end by their bedtime; focus blocks never overlap family jobs; no weighted exercise on a bodyweight-kit day.
 5. **Missed sessions**: 60 random training histories. The advice matches the model (gap under 10 days: per session; 10 to 27: repeat the week; 28+: restart the block), moves stay in the plan week and never into the past, a moved hard session never lands on or beside a hard day, and after repeat or restart today is day 1 of that week with no advice left.
+6. **Day stepping and warnings**: for plans started 0 to 20 days ago, the Today arrows stop at the plan's first day, the tab names the day shown, Timeline follows the same week and day across week ends, the Warnings tab count matches the day's warnings (and the tab hides when there are none), Back to today returns, and medicine notes appear only on the Warnings tabs, not as boxes on Today or Fuel.
 
 ## The state machines
 
